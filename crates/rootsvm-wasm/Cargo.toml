@@ -5,6 +5,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 homepage.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["solana", "sbpf", "wasm", "compiler", "webassembly"]
+categories = ["wasm", "compilers"]
 rust-version.workspace = true
 
 [lib]
@@ -12,7 +17,7 @@ crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 base64.workspace = true
-rootsvm-audit = { path = "../rootsvm-audit", default-features = false }
+rootsvm-audit = { path = "../rootsvm-audit", version = "0.1.0", default-features = false }
 rootsvm-lang.workspace = true
 serde.workspace = true
 serde_json.workspace = true

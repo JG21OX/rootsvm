@@ -5,6 +5,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 homepage.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["solana", "sbpf", "audit", "security", "token-2022"]
+categories = ["development-tools", "cryptography"]
 rust-version.workspace = true
 
 [features]
