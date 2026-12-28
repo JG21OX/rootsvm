@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Marinade Staked SOL (mSOL)">
+  <defs>
+    <linearGradient id="msol-grad" x1="8" y1="56" x2="56" y2="8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3A9DF2"/>
+      <stop offset="100%" stop-color="#43E3A0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="32" fill="url(#msol-grad)"/>
+  <path d="M17 44V25.5c0-4.1 2.7-6.8 6.4-6.8 2.6 0 4.6 1.2 5.7 3.2 1.2-2 3.3-3.2 5.9-3.2 3.8 0 6.5 2.7 6.5 6.8V44h-5.6V26.6c0-1.6-.9-2.6-2.3-2.6s-2.4 1-2.4 2.6V44h-5.5V26.6c0-1.6-.9-2.6-2.3-2.6s-2.3 1-2.3 2.6V44H17z" fill="#FFFFFF"/>
+  <circle cx="47" cy="41" r="3.2" fill="#FFFFFF"/>
+</svg>

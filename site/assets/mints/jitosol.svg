@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Jito Staked SOL (JitoSOL)">
+  <defs>
+    <linearGradient id="jitosol-grad" x1="10" y1="54" x2="54" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6FE3B4"/>
+      <stop offset="100%" stop-color="#3E9C8F"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="32" fill="#0E1B1A"/>
+  <circle cx="32" cy="32" r="22" fill="none" stroke="url(#jitosol-grad)" stroke-width="4"/>
+  <path d="M21 39.5c.3-.3.7-.5 1.1-.5h19.8c.7 0 1.1.9.6 1.4l-3.7 3.7c-.3.3-.7.5-1.1.5H18c-.7 0-1.1-.9-.6-1.4l3.6-3.7z" fill="url(#jitosol-grad)"/>
+  <path d="M21 19.4c.3-.3.7-.5 1.1-.5h19.8c.7 0 1.1.9.6 1.4l-3.7 3.7c-.3.3-.7.5-1.1.5H18c-.7 0-1.1-.9-.6-1.4l3.6-3.7z" fill="url(#jitosol-grad)"/>
+  <path d="M43 29.4c-.3-.3-.7-.5-1.1-.5H22.1c-.7 0-1.1.9-.6 1.4l3.7 3.7c.3.3.7.5 1.1.5h19.8c.7 0 1.1-.9.6-1.4L43 29.4z" fill="url(#jitosol-grad)"/>
+</svg>

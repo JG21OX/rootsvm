@@ -8,6 +8,15 @@ import { applyNativeSolSupply } from "../worker/mint.js";
 const SOL = "So11111111111111111111111111111111111111112";
 const snapshot = JSON.parse(fs.readFileSync(new URL("../site/data/mints.json", import.meta.url), "utf8"));
 const solEntry = snapshot.mints.find((m) => m.address === SOL);
+const escapeRe = (value) => String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const snapshotSupplyPrefix = String(solEntry.supply_ui).split(".")[0];
+const snapshotSupplyShort = snapshotSupplyPrefix + "." + String(solEntry.supply_ui).split(".")[1].slice(0, 2);
+const snapshotUtc = new Date(snapshot.generated_at.utc);
+const snapshotDateLabel =
+  snapshotUtc.toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) +
+  ", " +
+  snapshotUtc.toISOString().slice(11, 16) +
+  " UTC";
 
 let counter = 0;
 let originalFetch;
@@ -64,7 +73,7 @@ test("live native SOL supply takes precedence over the Mainnet snapshot", async 
     const card = supplyCard(html);
     assert.match(card, /640,000,001\.250000000 SOL/);
     assert.match(card, /Live native SOL · uncapped/);
-    assert.doesNotMatch(html, /639,977,788/);
+    assert.ok(!html.includes(snapshotSupplyPrefix), "snapshot supply must not be shown");
     assert.doesNotMatch(html, /Supply details/);
   }
 
@@ -87,10 +96,10 @@ test("Mainnet shows the formatted, dated snapshot when live native SOL supply is
 
   const html = m.renderMintReport(d, first);
   const card = supplyCard(html);
-  assert.match(card, /639,977,788\.17 SOL/);
+  assert.match(card, new RegExp(escapeRe(snapshotSupplyShort) + " SOL"));
   assert.match(card, /Native SOL · snapshot/);
-  assert.match(card, /Dec 27, 2026, 23:07 UTC/);
-  assert.match(card, /datetime="2026-12-27T23:07:09Z"/);
+  assert.ok(card.includes(snapshotDateLabel), snapshotDateLabel);
+  assert.ok(card.includes(`datetime="${snapshot.generated_at.utc}"`));
   assert.doesNotMatch(card, /Live native SOL/);
   assert.match(html, /Supply details/);
   assert.ok(html.includes(solEntry.native_supply.total_ui + " SOL"));
@@ -98,7 +107,7 @@ test("Mainnet shows the formatted, dated snapshot when live native SOL supply is
 
   const missing = unavailable();
   delete missing.native_supply;
-  assert.match(supplyCard(m.renderMintReport(missing, first)), /639,977,788\.17 SOL/);
+  assert.match(supplyCard(m.renderMintReport(missing, first)), new RegExp(escapeRe(snapshotSupplyShort) + " SOL"));
 });
 
 test("Devnet never shows the Mainnet SOL snapshot", async () => {
@@ -109,7 +118,7 @@ test("Devnet never shows the Mainnet SOL snapshot", async () => {
   assert.equal(await m.loadNativeSolSnapshot(d), null);
   const html = m.renderMintReport(d, snapshot);
   assert.match(supplyCard(html), /Native SOL \(uncapped\)/);
-  assert.doesNotMatch(html, /639,977,788/);
+  assert.ok(!html.includes(snapshotSupplyPrefix), "snapshot supply must not be shown");
   assert.doesNotMatch(html, /Supply details/);
   assert.deepEqual(calls, []);
 });

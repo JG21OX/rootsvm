@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Pyth Network (PYTH)">
+  <circle cx="32" cy="32" r="32" fill="#6E4BFF"/>
+  <path d="M32 12c-7.7 0-13 5.2-13 12.2v3.2h6.2v-3c0-3.7 2.7-6.2 6.8-6.2s6.8 2.5 6.8 6.2c0 3.4-2.2 5.6-6.2 6.4-6.6 1.3-10.4 5.2-10.4 11V52h6.2v-9.4c0-3.2 1.9-5.2 5.6-6 7-1.4 11-5.8 11-12.2C45 17.2 39.7 12 32 12z" fill="#FFFFFF"/>
+  <circle cx="32" cy="24.4" r="3.4" fill="#E6DAFE"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Jupiter (JUP)">
+  <defs>
+    <linearGradient id="jup-grad" x1="12" y1="52" x2="52" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C7F284"/>
+      <stop offset="100%" stop-color="#5AC4BE"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="32" fill="#10151C"/>
+  <circle cx="32" cy="31" r="15" fill="url(#jup-grad)"/>
+  <ellipse cx="32" cy="34" rx="25" ry="6" fill="none" stroke="url(#jup-grad)" stroke-width="3" transform="rotate(-18 32 34)"/>
+  <path d="M22 28.5c3-1.6 6.4-2.4 10-2.4s7 .8 10 2.4" fill="none" stroke="#10151C" stroke-width="2" opacity="0.55"/>
+  <path d="M21.5 34c3.2 1.4 6.7 2.1 10.5 2.1s7.3-.7 10.5-2.1" fill="none" stroke="#10151C" stroke-width="2" opacity="0.55"/>
+</svg>
