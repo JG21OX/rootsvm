@@ -145,6 +145,18 @@ function esc(v) {
     .replace(/'/g, "&#39;");
 }
 
+function safeHttpsUrl(raw) {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim();
+  if (!/^https:\/\//i.test(value)) return null;
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function fmtInt(n) {
   return Number(n || 0).toLocaleString("en-US");
 }
@@ -746,11 +758,12 @@ function renderLiveAuditResult(box, d) {
   }
 
   const vbNotApplicable = Boolean(vb && vb.status === "not_applicable");
+  const repoUrl = vb ? safeHttpsUrl(vb.repo_url) : null;
   const repoHtml = vbNotApplicable
     ? '<span class="muted">N/A (Mainnet only)</span>'
-    : vb && vb.repo_url
+    : repoUrl
       ? '<a href="' +
-        esc(vb.repo_url) +
+        esc(repoUrl) +
         '" target="_blank" rel="noopener">Verified Source Repo ↗</a>'
       : '<span class="muted">No repo URL</span>';
 

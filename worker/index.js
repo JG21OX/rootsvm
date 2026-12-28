@@ -238,6 +238,18 @@ async function fetchOsecStatus(osecBase, programId) {
   }
 }
 
+export function safeHttpsUrl(raw) {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim();
+  if (!/^https:\/\//i.test(value)) return null;
+  try {
+    const u = new URL(value);
+    return u.protocol === "https:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 function cleanOptionalHex(val) {
   if (typeof val !== "string") return null;
   return normalizeHex(val);
@@ -261,7 +273,7 @@ function evaluateVerifiedBuild(osecResult, liveDigests) {
   const isVerified = Boolean(d.is_verified);
   const onChainHash = cleanOptionalHex(d.on_chain_hash);
   const execHash = cleanOptionalHex(d.executable_hash);
-  const repoUrl = typeof d.repo_url === "string" && d.repo_url.trim() ? d.repo_url.trim() : null;
+  const repoUrl = safeHttpsUrl(d.repo_url);
   const commit = typeof d.commit === "string" && d.commit.trim() ? d.commit.trim() : null;
 
   const osec = {
