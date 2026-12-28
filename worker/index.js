@@ -1121,6 +1121,203 @@ function withSecurityHeaders(response, requestUrl) {
   });
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const SEO_ROUTE_RE = /^\/(program|mint)\/([^/]+)\/?$/;
+const SEO_ADDRESS_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const SEO_CATALOG_PATHS = {
+  program: "/data/scorecard.json",
+  mint: "/data/mints.json",
+};
+const seoCatalogs = new Map();
+
+// A route address is valid when it has 32 to 44 Base58 characters and decodes to exactly 32 bytes.
+export function isValidRouteAddress(address) {
+  if (typeof address !== "string" || !SEO_ADDRESS_RE.test(address)) return false;
+  try {
+    return base58Decode(address).length === 32;
+  } catch {
+    return false;
+  }
+}
+
+function shortAddress(address) {
+  return address.slice(0, 4) + "…" + address.slice(-4);
+}
+
+function cleanLabel(value) {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function buildSeoCatalog(kind, data) {
+  const catalog = new Map();
+  if (kind === "program") {
+    const reports = data && Array.isArray(data.reports) ? data.reports : [];
+    for (const report of reports) {
+      const programs = report && Array.isArray(report.programs) ? report.programs : [];
+      for (const entry of programs) {
+        const name = entry && cleanLabel(entry.name);
+        if (entry && typeof entry.program === "string" && name && !catalog.has(entry.program)) {
+          catalog.set(entry.program, { name });
+        }
+      }
+    }
+    return catalog;
+  }
+  const mints = data && Array.isArray(data.mints) ? data.mints : [];
+  for (const entry of mints) {
+    const name = entry && cleanLabel(entry.name);
+    if (entry && typeof entry.address === "string" && name && !catalog.has(entry.address)) {
+      catalog.set(entry.address, { name, symbol: cleanLabel(entry.symbol) });
+    }
+  }
+  return catalog;
+}
+
+// Loads the program registry or token mint list from static assets once per isolate.
+// A failed load is not cached, and the route falls back to address-only metadata.
+async function loadSeoCatalog(kind, env, origin) {
+  if (seoCatalogs.has(kind)) return seoCatalogs.get(kind);
+  if (!env || !env.ASSETS || typeof env.ASSETS.fetch !== "function") return null;
+  try {
+    const response = await env.ASSETS.fetch(new Request(new URL(SEO_CATALOG_PATHS[kind], origin).toString()));
+    if (!response || response.status !== 200) return null;
+    const catalog = buildSeoCatalog(kind, await response.json());
+    seoCatalogs.set(kind, catalog);
+    return catalog;
+  } catch {
+    return null;
+  }
+}
+
+export function seoMetadataForRoute(kind, address, entry) {
+  if (kind === "program") {
+    if (entry) {
+      return {
+        title: entry.name + " (" + shortAddress(address) + ") — Solana Program Audit | RootSVM",
+        description:
+          "Live on-chain audit of " + entry.name + " (" + address + ") on Solana: upgrade authority, loader, post-quantum readiness, and verification status on RootSVM.",
+      };
+    }
+    return {
+      title: "Program " + address + " — Solana Program Audit | RootSVM",
+      description:
+        "Live on-chain Solana program audit for " + address + ": upgrade authority, loader, executable status, and post-quantum readiness on RootSVM.",
+    };
+  }
+  if (entry) {
+    const label = entry.symbol ? entry.name + " (" + entry.symbol + ")" : entry.name;
+    const detail = entry.symbol ? entry.name + " (" + entry.symbol + ", " + address + ")" : entry.name + " (" + address + ")";
+    return {
+      title: label + " — Solana Token Mint Audit | RootSVM",
+      description:
+        "Live on-chain Solana token mint audit for " + detail + ": mint and freeze authority, supply, Token-2022 extensions, and PQ readiness on RootSVM.",
+    };
+  }
+  return {
+    title: "Mint " + address + " — Solana Token Mint Audit | RootSVM",
+    description:
+      "Live on-chain Solana token mint audit for " + address + ": mint authority, freeze authority, supply, Token-2022 extensions, and PQ readiness on RootSVM.",
+  };
+}
+
+function replaceTitle(html, title) {
+  return html.replace(/<title>[\s\S]*?<\/title>/i, () => "<title>" + title + "</title>");
+}
+
+function replaceTagAttribute(html, tagPattern, attribute, value) {
+  return html.replace(tagPattern, (tag) => {
+    const attrRe = new RegExp("(\\s" + attribute + '=")[^"]*(")');
+    return attrRe.test(tag) ? tag.replace(attrRe, (_m, before, after) => before + value + after) : tag;
+  });
+}
+
+function replaceMetaContent(html, key, value) {
+  const pattern = new RegExp('<meta\\s[^>]*(?:name|property)="' + key + '"[^>]*>', "i");
+  return replaceTagAttribute(html, pattern, "content", value);
+}
+
+// Rewrites the title, description, canonical URL, and social metadata of index.html for a valid deep link.
+export function applyRouteSeoMetadata(html, canonicalUrl, meta) {
+  const title = escapeHtml(meta.title);
+  const description = escapeHtml(meta.description);
+  const canonical = escapeHtml(canonicalUrl);
+  let out = replaceTitle(html, title);
+  out = replaceMetaContent(out, "description", description);
+  out = replaceTagAttribute(out, /<link\s[^>]*rel="canonical"[^>]*>/i, "href", canonical);
+  out = replaceMetaContent(out, "og:url", canonical);
+  out = replaceMetaContent(out, "og:title", title);
+  out = replaceMetaContent(out, "og:description", description);
+  out = replaceMetaContent(out, "twitter:title", title);
+  out = replaceMetaContent(out, "twitter:description", description);
+  return out;
+}
+
+// Marks index.html served for an invalid /program/ or /mint/ path as non-indexable.
+export function applyNoindexMetadata(html) {
+  const robots = '<meta name="robots" content="noindex, nofollow">';
+  if (/<meta\s[^>]*name="robots"[^>]*>/i.test(html)) {
+    return replaceTagAttribute(html, /<meta\s[^>]*name="robots"[^>]*>/i, "content", "noindex, nofollow");
+  }
+  if (/<link\s[^>]*rel="canonical"[^>]*>/i.test(html)) {
+    return html.replace(/<link\s[^>]*rel="canonical"[^>]*>/i, (tag) => robots + "\n  " + tag);
+  }
+  return html.replace(/<\/head>/i, () => "  " + robots + "\n</head>");
+}
+
+function isHtmlResponse(response) {
+  const type = response.headers.get("Content-Type") || "";
+  return response.status === 200 && /^text\/html\b/i.test(type.trim());
+}
+
+function htmlResponse(source, html, method) {
+  const headers = new Headers(source.headers);
+  headers.delete("Content-Length");
+  headers.delete("ETag");
+  return new Response(method === "HEAD" ? null : html, {
+    status: source.status,
+    statusText: source.statusText,
+    headers,
+  });
+}
+
+async function fetchIndexHtml(request, env, url) {
+  const headers = new Headers(request.headers);
+  headers.delete("If-None-Match");
+  headers.delete("If-Modified-Since");
+  headers.delete("Range");
+  return env.ASSETS.fetch(new Request(new URL("/", url.origin).toString(), { method: "GET", headers }));
+}
+
+async function seoRouteResponse(request, env, url, path) {
+  const method = request.method;
+  if (method !== "GET" && method !== "HEAD") return null;
+
+  const match = path.match(SEO_ROUTE_RE);
+  const address = match ? match[2] : null;
+  if (!match || !isValidRouteAddress(address)) {
+    const index = await fetchIndexHtml(request, env, url);
+    if (!isHtmlResponse(index)) return env.ASSETS.fetch(request);
+    return htmlResponse(index, applyNoindexMetadata(await index.text()), method);
+  }
+
+  const kind = match[1];
+  const index = await fetchIndexHtml(request, env, url);
+  if (!isHtmlResponse(index)) return index;
+  const html = await index.text();
+  const catalog = await loadSeoCatalog(kind, env, url.origin);
+  const entry = catalog ? catalog.get(address) || null : null;
+  const canonicalUrl = "https://" + CANONICAL_HOST + "/" + kind + "/" + address;
+  return htmlResponse(index, applyRouteSeoMetadata(html, canonicalUrl, seoMetadataForRoute(kind, address, entry)), method);
+}
+
 async function routeRequest(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
@@ -1132,6 +1329,10 @@ async function routeRequest(request, env, ctx) {
     return withRateLimitHeaders(response, info);
   }
 
+  if (/^\/(program|mint)\//.test(path)) {
+    const seoResponse = await seoRouteResponse(request, env, url, path);
+    if (seoResponse) return seoResponse;
+  }
   if (/^\/(program|mint)\/[1-9A-HJ-NP-Za-km-z]{32,44}\/?$/.test(path)) {
     const indexUrl = new URL("/", url.origin);
     return env.ASSETS.fetch(new Request(indexUrl.toString(), request));

@@ -31,12 +31,15 @@ function pngSize(name) {
   return [data.readUInt32BE(16), data.readUInt32BE(20)];
 }
 
-test("sitemap lists the canonical homepage and robots.txt references it", () => {
+test("sitemap lists the canonical homepage, program, and mint pages, and robots.txt references it", () => {
   const sitemap = read("site/sitemap.xml");
   assert.match(sitemap, /^<\?xml version="1.0" encoding="UTF-8"\?>/);
   assert.match(sitemap, /<urlset xmlns="http:\/\/www.sitemaps.org\/schemas\/sitemap\/0.9">/);
-  assert.deepEqual([...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]), ["https://rootsvm.com/"]);
-  assert.match(sitemap, /<lastmod>2026-12-27<\/lastmod>/);
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.equal(locs[0], "https://rootsvm.com/");
+  assert.ok(locs.includes("https://rootsvm.com/program/TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"));
+  assert.ok(locs.includes("https://rootsvm.com/mint/EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"));
+  assert.match(sitemap, /<lastmod>2026-12-28<\/lastmod>/);
   const robots = read("site/robots.txt");
   assert.match(robots, /^User-agent: \*$/m);
   assert.match(robots, /^Allow: \/$/m);
