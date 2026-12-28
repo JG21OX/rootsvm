@@ -244,6 +244,7 @@ export function safeHttpsUrl(raw) {
   if (!/^https:\/\//i.test(value)) return null;
   try {
     const u = new URL(value);
+    if (u.username || u.password) return null;
     return u.protocol === "https:" ? u.href : null;
   } catch {
     return null;
@@ -608,6 +609,12 @@ async function auditMintLive(address, owner, info, rpcUrls, osecPromise, cluster
 export async function auditProgramLive(programId, env = {}, cluster = "mainnet") {
   cluster = cluster === "devnet" ? "devnet" : "mainnet";
   const trimmed = String(programId || "").trim();
+  if (trimmed.length < 32 || trimmed.length > 44) {
+    return {
+      status: 400,
+      body: { error: "Invalid Solana program address: expected 32 to 44 Base58 characters", cluster },
+    };
+  }
   let pubkeyBytes;
   try {
     pubkeyBytes = base58Decode(trimmed);

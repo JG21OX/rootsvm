@@ -151,6 +151,7 @@ function safeHttpsUrl(raw) {
   if (!/^https:\/\//i.test(value)) return null;
   try {
     const u = new URL(value);
+    if (u.username || u.password) return null;
     return u.protocol === "https:" ? u.href : null;
   } catch {
     return null;

@@ -386,7 +386,15 @@
   }
 
   function safeUrl(u) {
-    return /^https:\/\//i.test(String(u || "")) ? String(u) : "";
+    const value = String(u || "");
+    if (!/^https:\/\//i.test(value)) return "";
+    try {
+      const parsed = new URL(value);
+      if (parsed.protocol !== "https:" || parsed.username || parsed.password) return "";
+    } catch (e) {
+      return "";
+    }
+    return value;
   }
 
   function verifiedBuildHtml(p) {
