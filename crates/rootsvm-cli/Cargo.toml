@@ -1,0 +1,19 @@
+[package]
+name = "rootsvm-cli"
+description = "rootsvm command-line interface: Solana program audits, sBPF ELF analysis, and .rsvm compilation."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "rootsvm"
+path = "src/main.rs"
+
+[dependencies]
+rootsvm-audit.workspace = true
+rootsvm-lang.workspace = true
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,209 @@
+{
+  "name": "Solana Core & SPL",
+  "programs": [
+    {
+      "name": "SPL Token",
+      "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+    },
+    {
+      "name": "SPL Token-2022",
+      "address": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+    },
+    {
+      "name": "SPL Stake Pool",
+      "address": "SPoo1Ku8WFXoNDMHPsrGSTSG1Y47rzgn41SLUNakuHy"
+    },
+    {
+      "name": "SPL Governance",
+      "address": "GovER5Lthms3bLBqWub97yVrMmEogzX7xNjdXpPPCVZw"
+    },
+    {
+      "name": "SPL Account Compression",
+      "address": "cmtDvXumGCrqC1Age74AVPhSRVXJMd8PJS91L8KbNCK"
+    },
+    {
+      "name": "SPL Noop",
+      "address": "noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV"
+    },
+    {
+      "name": "Metaplex Token Metadata",
+      "address": "metaqbxxUerdq28cj1RbAWkYQm3ybzjb6a8bt518x1s"
+    },
+    {
+      "name": "Metaplex Bubblegum",
+      "address": "BGUMAp9Gq7iTEuizy4pqaxsTyUCBK68MDfK752saRPUY"
+    },
+    {
+      "name": "Metaplex Core",
+      "address": "CoREENxT6tW1HoK8ypY1SxRMZTcVPm7R94rH4PZNhX7d"
+    },
+    {
+      "name": "Metaplex Candy Machine v3",
+      "address": "CndyV3LdqHUfDLmE5naZjVN8rBZz4tqhdefbAnjHG3JR"
+    },
+    {
+      "name": "Metaplex Candy Guard",
+      "address": "Guard1JwRhJkVH6XZhzoYxeBVQe872VH6QggF4BWmS9g"
+    },
+    {
+      "name": "Metaplex Token Auth Rules",
+      "address": "auth9SigNpDKz4sJJ1DfCTuZrZNSAgh9sFD3rboVmgg"
+    },
+    {
+      "name": "Solana Name Service",
+      "address": "namesLPneVptA9Z5rqUDD9tMTWEJwofgaYwp8cawRkX"
+    },
+    {
+      "name": "Light System Program",
+      "address": "SySTEM1eSU2p4BGQfQpimFEWWSC1XDFeun3Nqzz3rT7"
+    },
+    {
+      "name": "Squads v3",
+      "address": "SMPLecH534NA9acpos4G6x7uf3LWbCAwZQE9e8ZekMu"
+    },
+    {
+      "name": "Address Lookup Table Program",
+      "address": "AddressLookupTab1e1111111111111111111111111"
+    },
+    {
+      "name": "Config Program",
+      "address": "Config1111111111111111111111111111111111111"
+    },
+    {
+      "name": "Feature Gate Program",
+      "address": "Feature111111111111111111111111111111111111"
+    },
+    {
+      "name": "SPL Single-Validator Stake Pool",
+      "address": "SVSPxpvHdN29nkVg9rPapPNDddN5DipNLRUFhyjFThE"
+    },
+    {
+      "name": "Solana Foundation Subscriptions Program",
+      "address": "De1egAFMkMWZSN5rYXRj9CAdheBamobVNubTsi9avR44"
+    },
+    {
+      "name": "Squads Smart Account Program",
+      "address": "SMRTzfY6DfH5ik3TKiyLFfXexV8uSG3d2UksSCYdunG"
+    },
+    {
+      "name": "SPL Token Swap",
+      "address": "SwaPpA9LAaLfeLi3a68M4DjnLqgtticKg6CnyNwgAC8"
+    },
+    {
+      "name": "SPL Token Lending",
+      "address": "LendZqTs7gn5CTSJU1jWKhKuVpjJGom45nnwPb2AMTi"
+    },
+    {
+      "name": "Solana Attestation Service",
+      "address": "22zoJMtdu4tQc2PzL74ZUT7FrwgB1Udec8DdW4yw4BdG"
+    },
+    {
+      "name": "Program Metadata",
+      "address": "ProgM6JCCvbYkfKqJYHePx4xxSUSqJp7rh8Lyv7nk7S"
+    },
+    {
+      "name": "Light Compressed Token",
+      "address": "cTokenmWW8bLPjZEBAUgYy3zKxQZW6VKi7bqNFEVv3m"
+    },
+    {
+      "name": "Light Account Compression",
+      "address": "compr6CUsB5m2jS4Y3831ztGSTnDpnKJTKS95d64XVq"
+    },
+    {
+      "name": "Metaplex Auction House",
+      "address": "hausS13jsjafwWwGqZTUQRmWyvyxn9EQpqMwV1PBBmk"
+    },
+    {
+      "name": "Metaplex Candy Machine v2",
+      "address": "cndy3Z4yapfJBmL3ShUp5exZKqR3z33thTzeNMm2gRZ"
+    },
+    {
+      "name": "Metaplex Candy Machine v1",
+      "address": "cndyAnrLdpjq1Ssp1z8xxDsB8dxe7u4HL5Nxi2K5WXZ"
+    },
+    {
+      "name": "Metaplex Token Vault",
+      "address": "vau1zxA2LbssAUEF7Gpw91zMM1LvXrvpzJtmZ58rPsn"
+    },
+    {
+      "name": "Bonfida Token Vesting",
+      "address": "CChTq6PthWU82YZkbveA3WDf7s97BWhBK4Vx9bmsT743"
+    },
+    {
+      "name": "SPL Token ACL",
+      "address": "TACLkU6CiCdkQN2MjoyDkVg2yAH9zkxiHDsiztQ52TP"
+    },
+    {
+      "name": "SPL Token ACL Gate",
+      "address": "GATEzzqxhJnsWF6vHRsgtixxSB8PaQdcqGEVTEHWiULz"
+    },
+    {
+      "name": "Metaplex Gumdrop",
+      "address": "gdrpGjVffourzkdDRrQmySw4aTHr8a3xmQzzxSwFD1a"
+    },
+    {
+      "name": "Metaplex Hydra",
+      "address": "hyDQ4Nz1eYyegS6JfenyKwKzYxRsCWCriYSAjtzP4Vg"
+    },
+    {
+      "name": "Metaplex Hybrid",
+      "address": "MPL4o4wMzndgh8T1NVDxELQCj5UQfYTYEkabX3wNKtb"
+    },
+    {
+      "name": "Metaplex Inscription",
+      "address": "1NSCRfGeyo7wPUazGbaPBUsTM49e1k2aXewHGARfzSo"
+    },
+    {
+      "name": "Metaplex Core Candy Machine",
+      "address": "CMACYFENjoBMHzapRXyo1JZkVS6EtaDDzkjMrmQLvr4J"
+    },
+    {
+      "name": "Metaplex Core Candy Guard",
+      "address": "CMAGAKJ67e9hRZgfC5SFTbZH8MgEmtqazKXjmkaJjWTJ"
+    },
+    {
+      "name": "Magic Eden Open Creator Protocol",
+      "address": "ocp4vWUzA2z2XMYJ3QhM9vWdyoyoQwAFJhRdVTbvo9E"
+    },
+    {
+      "name": "SNS Registration",
+      "address": "jCebN34bUfdeUYJT13J1yG16XWQpt5PDx6Mse9GUqhR"
+    },
+    {
+      "name": "Bonfida Name Offers",
+      "address": "85iDfUvr3HJyLM2zcq5BXSiDvUWfw6cSE1FfNBo8Ap29"
+    },
+    {
+      "name": "Bonfida Name Tokenizer",
+      "address": "nftD3vbNkNqfj2Sd3HZwbpw4BxxKWr4AjGb9X38JeZk"
+    },
+    {
+      "name": "AllDomains Name Service",
+      "address": "ALTNSZ46uaAUU7XUV6awvdorLGqAsPwa9shm7h4uP2FK"
+    },
+    {
+      "name": "Squads Multisig v2",
+      "address": "SMPLKTQhrgo22hFCVq2VGX1KAktTWjeizkhrdB1eauK"
+    },
+    {
+      "name": "Goki Smart Wallet",
+      "address": "GokivDYuQXPZCWRkwMhdH2h91KpDQXBEmpgBgs55bnpH"
+    },
+    {
+      "name": "Tribeca Governance",
+      "address": "Govz1VyoyLD5BL6CSCxUJLVLsQHRwjfFj1prNsdNg5Jw"
+    },
+    {
+      "name": "Clockwork Thread Program",
+      "address": "CLoCKyJ6DXBJqqu2VWx9RLbgnwwR6BMHHuyasVmfMzBh"
+    },
+    {
+      "name": "Dialect Protocol",
+      "address": "CeNUxGUsSeb5RuAGvaMLNx3tEZrpBwQqA7Gs99vMPCAb"
+    },
+    {
+      "name": "Civic Gateway",
+      "address": "gatem74V238djXdzWnJf94Wo1DcnuGkfijbf3AuBhfs"
+    }
+  ]
+}

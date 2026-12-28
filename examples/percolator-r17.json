@@ -1,0 +1,31 @@
+{
+  "name": "Percolator round 17",
+  "round": "percolator-r17",
+  "programs": [
+    {
+      "name": "Core (the DEX)",
+      "address": "5wKJyhyfQg7gWXkk6s8pMCCLBAFwzXJgsDNozaDDsGcp",
+      "expected_hash": "02ac408ab31285572d2da7a64c628ac7b5432a99470f1c15376c1e3853fc26bf"
+    },
+    {
+      "name": "Insurance pools",
+      "address": "Gd4tR9tp52ytHpZBmFUWQtKpRmBeNvzs6hj1tJfAWEMd",
+      "expected_hash": "c6ecb9d0f9c31bd3c69146a7e0e39c1c6e47f2a044c013ca5901531385fe18ec"
+    },
+    {
+      "name": "Reward auctions",
+      "address": "9rTjz8B1BMDeppTZprA8NPGUEL5oNWex7D7drwd4XZez",
+      "expected_hash": "231e8039199b84627341254749da1030d07b1456c539266606598c5321f47b5a"
+    },
+    {
+      "name": "Oracle adapter",
+      "address": "9Lcm7g1dEnyxr1d2LMoaKiU98tMZfBLhHwAiYfTERn1D",
+      "expected_hash": "99bd4b17936941b51f25f30bbf4420c2120f8bb5f1cf3ce20e9fded940f1ff64"
+    },
+    {
+      "name": "PropAMM (market maker)",
+      "address": "4WTUSzX5NFGt2v7vwQhrhBCjHSN8C9vWdXFrNQR5NFmR",
+      "expected_hash": "18e67cde02b55ef02ceba9f6ab7dbaf67dcd6f055a2bb4af208f08885d1227bd"
+    }
+  ]
+}

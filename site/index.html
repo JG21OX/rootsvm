@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RootSVM — Verify Solana programs and token mints</title>
+  <meta name="description" content="Verify Solana programs and token mints on Mainnet and Devnet. Inspect upgrade authority, sBPF bytecode, post-quantum readiness, and token authorities. No official token.">
+  <link rel="canonical" href="https://rootsvm.com/">
+  <meta name="theme-color" content="#16121F">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="RootSVM">
+  <meta property="og:title" content="RootSVM — Verify Solana programs and token mints">
+  <meta property="og:description" content="Verify Solana programs and token mints. Inspect sBPF ELF binaries, and compile .rsvm programs to deterministic sBPF v3 bytecode with Lean 4 proofs.">
+  <meta property="og:url" content="https://rootsvm.com/">
+  <meta property="og:image" content="https://rootsvm.com/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="RootSVM — Verify Solana programs and token mints">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@RootSVMSol">
+  <meta name="twitter:image" content="https://rootsvm.com/assets/og-card.png">
+  <meta name="twitter:image:alt" content="RootSVM — Verify Solana programs and token mints">
+  <meta name="twitter:title" content="RootSVM — Verify Solana programs and token mints">
+  <meta name="twitter:description" content="Verify Solana programs and token mints on Mainnet and Devnet. Inspect sBPF ELF binaries and compile .rsvm programs in the browser.">
+  <link rel="icon" type="image/svg+xml" href="/assets/rootsvm-icon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="512x512" href="/assets/rootsvm-icon-512.png">
+  <link rel="manifest" href="/manifest.json">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <script type="module" src="/workbench.js"></script>
+</head>
+
+<body class="app-shell">
+  <a class="skip" href="#workbench">Skip to content</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="/" aria-label="RootSVM home">
+        <img class="brand-lockup" src="/assets/rootsvm-lockup.svg" width="143" height="40" alt="RootSVM" decoding="async">
+      </a>
+      <nav class="topnav" aria-label="Primary">
+        <a class="gh" href="https://github.com/JG21OX/rootsvm" rel="noopener">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.4 7.4 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span>JG21OX/rootsvm</span>
+        </a>
+        <span class="badge-token" title="RootSVM has no official token">No official token</span>
+      </nav>
+    </div>
+    <div class="wrap tabbar-wrap">
+      <div class="wb-nav app-tabs" role="tablist" aria-label="RootSVM views">
+        <button type="button" class="wb-tab" role="tab" id="tab-auditor" aria-selected="true" aria-controls="panel-auditor" data-wb-tab="auditor">Auditor</button>
+        <button type="button" class="wb-tab" role="tab" id="tab-registry" aria-selected="false" aria-controls="panel-registry" data-wb-tab="registry" tabindex="-1">Registry <span class="wb-pill" id="tab-registry-count">352</span></button>
+        <button type="button" class="wb-tab" role="tab" id="tab-inspector" aria-selected="false" aria-controls="panel-inspector" data-wb-tab="inspector" tabindex="-1">ELF Inspector</button>
+        <button type="button" class="wb-tab" role="tab" id="tab-playground" aria-selected="false" aria-controls="panel-playground" data-wb-tab="playground" tabindex="-1">Playground</button>
+        <button type="button" class="wb-tab" role="tab" id="tab-methodology" aria-selected="false" aria-controls="panel-methodology" data-wb-tab="methodology" tabindex="-1">Methodology</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="workbench">
+    <div id="panel-auditor" class="wb-panel" role="tabpanel" aria-labelledby="tab-auditor">
+      <section class="hero hero-compact">
+        <p class="eyebrow"><span class="dot"></span> Finalized commitment · Read-only</p>
+        <h1>Verify Solana programs and token mints</h1>
+        <p class="lede">Reports upgrade authority, sBPF bytecode, post-quantum readiness, and token authorities from finalized Mainnet or Devnet state.</p>
+      </section>
+
+      <section id="auditor" class="audit-bar" aria-label="Live Solana Program and Mint Auditor">
+        <div class="audit-bar-head visually-hidden">
+          <h2>Live Program &amp; Mint Auditor</h2>
+          <span class="muted small" id="auditor-desc-mainnet">Enter a Solana Mainnet program ID to retrieve its upgrade authority, sBPF version, syscall set, post-quantum readiness, and verified-build status, or an SPL Token / Token-2022 mint address to verify its authorities, supply, metadata, Token-2022 extensions, and post-quantum authority posture.</span>
+          <span class="muted small" id="auditor-desc-devnet" hidden>Enter a Solana Devnet program ID to retrieve its upgrade authority, sBPF version, syscall set, and post-quantum readiness, or an SPL Token / Token-2022 mint address to verify its authorities, supply, metadata, Token-2022 extensions, and post-quantum authority posture. Devnet deployments are independent of Mainnet. OtterSec Verified Builds indexes Solana Mainnet only.</span>
+        </div>
+        <div id="cluster-devnet-note" class="cluster-note" hidden><span class="cluster-badge">DEVNET</span><span>Solana Devnet. Results describe Devnet deployments only and do not represent Mainnet state. The Mainnet Program Registry is unchanged.</span></div>
+        <div class="audit-toolbar">
+          <div class="cluster-toggle" role="radiogroup" aria-label="Solana cluster">
+            <button type="button" class="cluster-option" role="radio" data-cluster="mainnet" aria-checked="true" tabindex="0">Mainnet</button>
+            <button type="button" class="cluster-option" role="radio" data-cluster="devnet" aria-checked="false" tabindex="-1">Devnet</button>
+          </div>
+        <form id="live-audit-form" class="audit-form" novalidate>
+          <input id="live-program-input" class="audit-input" type="text" placeholder="Program ID or mint address" autocomplete="off" spellcheck="false" aria-label="Solana mainnet program ID or mint address">
+          <button id="live-audit-btn" type="submit" class="btn-primary">Audit</button>
+          <button id="live-reset-btn" type="button" class="btn-secondary reset-btn" aria-label="Reset auditor" hidden>Reset</button>
+        </form>
+        </div>
+        <div id="live-audit-result" class="live-result" hidden aria-live="polite"></div>
+      </section>
+    </div>
+
+    <div id="panel-registry" class="wb-panel" role="tabpanel" aria-labelledby="tab-registry" hidden>
+      <div class="registry-meta"><div class="hero-meta" id="generated">Loading registry snapshot…</div></div>
+      <div class="kpis kpi-compact registry-kpis" id="registry-kpis" aria-label="Mainnet Registry summary"></div>
+      <section id="scorecard" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 id="registry-heading">Mainnet Program Registry</h2>
+            <p class="muted" id="registry-sub">Open a program to inspect its ProgramData account, SHA-256 digests, verified-build status, post-quantum readiness, Lean Client receipts, mints, and findings.</p>
+          </div>
+          <div class="registry-head-right">
+            <div class="reg-view-switch" role="tablist" aria-label="Registry view">
+              <button type="button" class="reg-view-tab" role="tab" id="reg-tab-programs" data-reg-view="programs" aria-selected="true" aria-controls="reg-programs-view">Programs <span class="wb-pill" id="reg-programs-pill">352</span></button>
+              <button type="button" class="reg-view-tab" role="tab" id="reg-tab-mints" data-reg-view="mints" aria-selected="false" aria-controls="reg-mints-view" tabindex="-1">Tokens <span class="wb-pill" id="reg-mints-pill">2</span></button>
+            </div>
+            <p class="result-count muted" id="result-count"></p>
+          </div>
+        </div>
+
+        <div id="reg-programs-view" role="tabpanel" aria-labelledby="reg-tab-programs">
+        <div class="controls">
+          <label class="search">
+            <span class="sr-only">Search programs</span>
+            <input id="search" type="search" placeholder="Search program name or address" autocomplete="off" spellcheck="false">
+          </label>
+          <button type="button" id="registry-reset-btn" class="btn-secondary reset-btn" hidden>Reset</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="scorecard" id="table">
+            <thead>
+              <tr>
+                <th scope="col" class="col-expand"><span class="sr-only">Details</span></th>
+                <th scope="col">Program</th>
+                <th scope="col">Address</th>
+                <th scope="col">Upgrade authority</th>
+                <th scope="col">PQ readiness</th>
+                <th scope="col">Expected hash</th>
+                <th scope="col" class="num">Receipts</th>
+                <th scope="col">Gap</th>
+                <th scope="col" class="num">Warnings</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr><td colspan="9" class="empty">Loading…</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pager" id="pager" aria-label="Registry pagination">
+          <p class="pager-status" id="pager-status" aria-live="polite">Showing 0 of 0</p>
+          <div class="pager-controls">
+            <button type="button" class="btn-secondary pager-btn" id="pager-prev">Previous</button>
+            <button type="button" class="btn-secondary pager-btn" id="pager-next">Next</button>
+            <button type="button" class="btn-secondary pager-btn" id="pager-all" aria-pressed="false">Show all</button>
+          </div>
+        </div>
+        </div>
+
+        <div id="reg-mints-view" role="tabpanel" aria-labelledby="reg-tab-mints" hidden>
+          <div class="mint-cards" id="mint-rows" aria-live="polite">
+            <p class="empty">Loading tokens…</p>
+          </div>
+        </div>
+
+        <noscript><p class="empty">This scorecard needs JavaScript to render <a href="/data/scorecard.json">data/scorecard.json</a> and <a href="/data/mints.json">data/mints.json</a>.</p></noscript>
+      </section>
+    </div>
+
+    <div id="panel-inspector" class="wb-panel" role="tabpanel" aria-labelledby="tab-inspector" hidden>
+      <section id="elf-inspector" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>ELF Binary Inspector</h2>
+            <p class="muted">Decode a local Solana <code>.so</code> in the browser with Web Crypto and an ELF64 parser. The file stays on this device and is not uploaded.</p>
+          </div>
+        </div>
+
+        <div id="elf-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Select or drop a Solana .so ELF binary">
+          <div><strong>Drop a Solana <code>.so</code> ELF binary, or choose a file</strong></div>
+          <div class="muted small">Reports sBPF version, sections, Murmur3 syscall hashes, panic, abort, and CPI capabilities, post-quantum readiness, and SHA-256 digests.</div>
+          <div class="dropzone-actions">
+            <button type="button" id="elf-pick-btn" class="btn-primary">Choose .so file</button>
+            <button type="button" id="elf-load-example-btn" class="btn-secondary">Load sample vault_v1.so</button>
+          </div>
+          <input id="elf-file-input" type="file" accept=".so,.elf,application/octet-stream" hidden>
+        </div>
+
+        <div id="elf-report" class="live-result" hidden aria-live="polite"></div>
+      </section>
+    </div>
+
+    <!-- TAB 3: Interactive .rsvm Language Playground -->
+
+    <div id="panel-playground" class="wb-panel" role="tabpanel" aria-labelledby="tab-playground" hidden>
+      <section id="playground" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>RootSVM Language Playground</h2>
+            <p class="muted">Compile <code>.rsvm</code> source in the browser with the <code>rootsvm-lang</code> v0.1 WebAssembly module. Output is deterministic sBPF v3 ELF bytecode and Lean 4 proof obligations.</p>
+          </div>
+          <span class="muted small" id="wasm-status">WASM ready on compile</span>
+        </div>
+
+        <div class="pg-toolbar">
+          <div class="pg-presets">
+            <span class="control-label">Presets</span>
+            <button type="button" class="quick-chip" data-pg-preset="vault" aria-pressed="true">Vault v1 (valid)</button>
+            <button type="button" class="quick-chip" data-pg-preset="pq_vault" aria-pressed="false">PQ-Safe Vault</button>
+            <button type="button" class="quick-chip" data-pg-preset="missing_owner" aria-pressed="false">Missing owner check (error)</button>
+            <button type="button" class="quick-chip" data-pg-preset="panic_syscall" aria-pressed="false">Forbidden panic syscall (error)</button>
+          </div>
+          <div class="pg-toolbar-actions">
+            <button type="button" id="pg-compile-btn" class="btn-primary">Compile</button>
+            <button type="button" id="pg-reset-btn" class="btn-secondary reset-btn" aria-label="Reset playground to Vault v1">Reset</button>
+          </div>
+        </div>
+
+        <div class="pg-split">
+          <div class="pg-pane">
+            <div class="pg-pane-head">
+              <strong>Source (<code>program.rsvm</code>)</strong>
+              <span class="muted small">Ctrl/Cmd + Enter to compile</span>
+            </div>
+            <textarea id="pg-editor" class="pg-editor" spellcheck="false" aria-label="RootSVM .rsvm source editor"></textarea>
+          </div>
+
+          <div class="pg-pane">
+            <div class="pg-pane-head">
+              <div class="pg-subtabs" role="tablist" aria-label="Compiler outputs">
+                <button type="button" class="pg-subtab" role="tab" data-pg-out="elf" aria-selected="true">Summary</button>
+                <button type="button" class="pg-subtab" role="tab" data-pg-out="lean" aria-selected="false">Lean 4</button>
+                <button type="button" class="pg-subtab" role="tab" data-pg-out="receipt" aria-selected="false">Receipt JSON</button>
+              </div>
+              <div id="pg-out-actions" class="live-actions"></div>
+            </div>
+            <div id="pg-output" class="pg-output" aria-live="polite">
+              <p class="muted small">Compile the source to generate deterministic sBPF v3 bytecode and Lean 4 proof obligations.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+
+    <div id="panel-methodology" class="wb-panel" role="tabpanel" aria-labelledby="tab-methodology" hidden>
+      <section id="methodology" class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Methodology</h2>
+            <p class="muted">How RootSVM classifies post-quantum readiness, binds Lean Client receipts to deployed bytecode, and reproduces each registry row.</p>
+          </div>
+        </div>
+        <div class="method-grid">
+          <article class="method-card">
+            <h3>Post-quantum readiness</h3>
+            <p>Classification uses imported sBPF syscalls, embedded ECC precompile and ZK ElGamal Proof program IDs (including <code>.rodata</code>), and <code>Pubkey::is_on_curve()</code> on upgrade and token authorities.</p>
+            <ul>
+              <li><span class="pill pq-ready">PQ Ready</span> Immutable bytecode with no elliptic-curve syscall imports and no embedded ECC precompile or ZK ElGamal Proof program IDs. Does not cover caller Ed25519 signers, fee payers, or uninspected CPI targets.</li>
+              <li><span class="pill pq-exposed">Authority Exposed</span> No elliptic-curve imports or embedded ECC/ZK IDs, but still upgradeable. Authorities are split into <strong>on-curve Ed25519</strong> keys (<code>ed25519_upgradeable</code>) and <strong>off-curve PDAs / multisigs</strong> (<code>pda_or_off_curve_authority</code>, with live controller owner lookup).</li>
+              <li><span class="pill pq-ecc">ECC Bytecode</span> Imports an elliptic-curve syscall (<code>sol_secp256*</code>, <code>sol_alt_bn128_*</code>, <code>sol_curve_*</code>) or embeds <code>Ed25519SigVerify111111111111111111111111111</code>, <code>KeccakSecp256k11111111111111111111111111111</code>, <code>Secp256r1SigVerify1111111111111111111111111</code>, or <code>ZkE1Gama1Proof11111111111111111111111111111</code>. References to <code>Sysvar1nstructions1111111111111111111111111</code> are flagged as an informational signal.</li>
+              <li><span class="pill pq-locked">Immutable ECC</span> <code>ecc_bytecode</code> with no upgrade authority, so the elliptic-curve verification cannot migrate.</li>
+              <li><span class="pill pq-bn254">BN254</span> Any <code>sol_alt_bn128_*</code> syscall (quantum-vulnerable; claims of near-term classical weakness are disputed).</li>
+            </ul>
+            <p class="muted small"><strong>Primary PQ sources (as of Dec 2026):</strong> <code>SIMD-0579</code> (<code>sol_keccak_p1600</code>, status: <em>Idea</em>, not yet active on mainnet); <code>SIMD-0759</code> (typed transaction signers / opt-in off-curve ML-DSA-44 PDAs, status: <em>Idea</em> — does not migrate existing Ed25519 accounts); <code>SIMD-0772</code> (post-quantum consensus safety, status: <em>Draft</em>); and <code>solana-program/pq-key-registry</code> (<em>demo</em>, unaudited, no fixed mainnet program ID).</p>
+            <p class="muted small"><strong>What RootSVM does not measure:</strong> End-user caller Ed25519 transaction signers, transaction fee payers, runtime-only or uninspected CPI target programs, and off-chain multisig signer sets behind an off-curve PDA authority.</p>
+          </article>
+          <article class="method-card">
+            <h3>Standards and verified builds</h3>
+            <p>Program reports describe the deployed sBPF ELF and ProgramData account at finalized commitment. OtterSec Verified Builds and supplied expected hashes are compared with the padded or stripped ProgramData SHA-256.</p>
+            <p>OtterSec Verified Builds indexes Solana Mainnet only. Devnet program reports mark verified-build status as not applicable. The Mainnet Program Registry covers Mainnet only.</p>
+            <p class="muted small">The live auditor reads public Solana RPC. A configured RPC endpoint is used when present; responses never expose the upstream RPC URL.</p>
+          </article>
+          <article class="method-card">
+            <h3>Architecture</h3>
+            <p>RootSVM verifies sBPF bytecode, audits live Solana programs and token mints, and compiles formally verifiable contracts.</p>
+            <ul>
+              <li><strong>Auditor.</strong> Reads a program or SPL Token / Token-2022 mint from Mainnet or Devnet and reports authority posture, bytecode, and post-quantum readiness.</li>
+              <li><strong>Mainnet Registry.</strong> Publishes the audited program set with gap class, receipts, and post-quantum tier.</li>
+              <li><strong>ELF Inspector.</strong> Decodes a local <code>.so</code> in the browser. The file is not uploaded.</li>
+              <li><strong>Playground.</strong> Compiles <code>.rsvm</code> source with the <code>rootsvm-lang</code> WebAssembly module into deterministic sBPF v3 ELF bytecode and Lean 4 proof obligations.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="legend" class="panel">
+        <div class="panel-head"><div><h2>Gap Classification Legend</h2><p class="muted">How strongly the Lean Client receipts attributed to a program address bind to the deployed bytecode.</p></div></div>
+        <dl class="legend">
+          <div class="leg"><dt><span class="pill p-ok">BytecodeEquivalent</span></dt><dd>At least one accepted receipt names a verified bytecode/ELF subject, carries a build hash that matches the deployed ProgramData SHA-256, and has no <code>UNMODELLED_SYSCALL</code> flags.</dd></div>
+          <div class="leg"><dt><span class="pill p-info">SourceLevel</span></dt><dd>Accepted receipts prove properties of source code, or carry a build hash that differs from or is missing for the live ProgramData, or include unmodelled syscall flags.</dd></div>
+          <div class="leg"><dt><span class="pill p-violet">ModelOnly</span></dt><dd>Accepted receipts cover an abstract model or specification rather than the deployed sBPF ELF.</dd></div>
+          <div class="leg"><dt><span class="pill p-muted">None</span></dt><dd>No accepted Lean Client receipts are attributed to this exact program address.</dd></div>
+        </dl>
+      </section>
+
+      <section id="reproduce" class="panel">
+        <div class="panel-head"><div><h2>Reproduce Locally</h2><p class="muted">Each registry row is produced from <code>rootsvm audit</code> JSON output. The same audits can be run locally against public Mainnet RPC.</p></div></div>
+        <ol class="cmds">
+          <li><div class="cmd"><code>git clone https://github.com/JG21OX/rootsvm</code><button type="button" class="copy" data-copy="git clone https://github.com/JG21OX/rootsvm">Copy</button></div></li>
+          <li><div class="cmd"><code>cd rootsvm</code><button type="button" class="copy" data-copy="cd rootsvm">Copy</button></div></li>
+          <li><div class="cmd"><code>cargo run -- audit manifest examples/percolator-r17.json</code><button type="button" class="copy" data-copy="cargo run -- audit manifest examples/percolator-r17.json">Copy</button></div></li>
+          <li><div class="cmd"><code>cargo run -- audit manifest examples/lean-client-mainnet.json</code><button type="button" class="copy" data-copy="cargo run -- audit manifest examples/lean-client-mainnet.json">Copy</button></div></li>
+          <li><div class="cmd"><code>cargo run -- audit manifest examples/solana-flagship.json</code><button type="button" class="copy" data-copy="cargo run -- audit manifest examples/solana-flagship.json">Copy</button></div></li>
+        </ol>
+        <p class="muted small">Add <code>--format json</code> for the machine-readable report used by this page. <code>scripts/build-site.sh</code> regenerates <code>site/data/scorecard.json</code>.</p>
+      </section>
+
+      <section id="cli" class="panel">
+        <div class="panel-head"><div><h2>CLI Install and Usage</h2><p class="muted">Build the <code>rootsvm</code> command-line tool and run the same audits locally. Requires Rust 1.85 or later.</p></div></div>
+        <ol class="cmds">
+          <li><div class="cmd"><code>cargo build --release</code><button type="button" class="copy" data-copy="cargo build --release">Copy</button></div></li>
+          <li><div class="cmd"><code>rootsvm audit program 3KJ6NJxvb9oWT5xQ4XnNhnYfXVZ6QiMqztf1KV3nxfZN</code><button type="button" class="copy" data-copy="rootsvm audit program 3KJ6NJxvb9oWT5xQ4XnNhnYfXVZ6QiMqztf1KV3nxfZN">Copy</button></div></li>
+          <li><div class="cmd"><code>rootsvm elf target/deploy/my_program.so --format json</code><button type="button" class="copy" data-copy="rootsvm elf target/deploy/my_program.so --format json">Copy</button></div></li>
+          <li><div class="cmd"><code>rootsvm compile examples/vault_v1.rsvm --out-dir ./build</code><button type="button" class="copy" data-copy="rootsvm compile examples/vault_v1.rsvm --out-dir ./build">Copy</button></div></li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span class="footer-copyright"><span>© 2026 RootSVM</span><span class="footer-separator"> · </span><span>Open-source software (MIT)</span><span class="footer-separator"> · </span><span>RootSVM name and logo all rights reserved</span></span>
+      <span><a href="https://github.com/JG21OX/rootsvm" rel="noopener">github.com/JG21OX/rootsvm</a> · <a href="https://x.com/RootSVMSol" target="_blank" rel="noopener noreferrer">@RootSVMSol</a> · <span class="badge-token small-badge">No official token</span></span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

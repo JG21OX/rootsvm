@@ -1,0 +1,182 @@
+{
+  "schema": "rootsvm.mints.v1",
+  "site": "https://rootsvm.com",
+  "source": "https://github.com/JG21OX/rootsvm",
+  "cluster": "solana-mainnet",
+  "commitment": "finalized",
+  "generated_at": {
+    "utc": "2026-12-27T23:07:09Z",
+    "local": "2026-12-27T17:07:09-06:00",
+    "local_zone": "CST",
+    "local_tz": "America/Chicago"
+  },
+  "mints": [
+    {
+      "name": "Solana",
+      "symbol": "SOL",
+      "issuer": "Solana Native (wSOL)",
+      "icon": "/assets/mints/sol.svg",
+      "address": "So11111111111111111111111111111111111111112",
+      "rpc_slot": 486774047,
+      "token_program": "SPL Token",
+      "token_program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "decimals": 9,
+      "supply_raw": "639977788170953900",
+      "supply_ui": "639,977,788.170953900",
+      "mint_authority": null,
+      "freeze_authority": null,
+      "metadata_source": "metaplex",
+      "metaplex_metadata": {
+        "address": "6dM4TqWyWJsbx7obrdLcviBkTafD5E8av61zfU6jq57X",
+        "update_authority": "AqH29mZfQFgRpfwaPoTMWSKJ5kqauoc1FwVBRksZyQrt",
+        "mint": "So11111111111111111111111111111111111111112",
+        "name": "Wrapped SOL",
+        "symbol": "SOL",
+        "uri": "",
+        "seller_fee_basis_points": 0,
+        "primary_sale_happened": false,
+        "is_mutable": true,
+        "pda_bump": 255
+      },
+      "extension_count": 0,
+      "extensions": [],
+      "post_quantum": {
+        "status": "authority_exposed",
+        "authority_posture": "ed25519_authority_active",
+        "on_curve_authority_count": 1,
+        "off_curve_authority_count": 0,
+        "active_authorities": [
+          {
+            "role": "Metadata update authority",
+            "authority": "AqH29mZfQFgRpfwaPoTMWSKJ5kqauoc1FwVBRksZyQrt",
+            "source": "metaplex",
+            "key_kind": "on_curve_ed25519",
+            "key_kind_label": "On-curve Ed25519",
+            "is_on_curve": true,
+            "controller": null,
+            "note": "Can update the Metaplex metadata while it is mutable. On-curve Ed25519 key."
+          }
+        ],
+        "confidential_transfer": false,
+        "flags": [],
+        "summary": "1 active on-curve Ed25519 authority controls this mint until revoked, moved to a PDA-controlled multisig or smart account, a typed-signer address, or covered by a PQ Key Registry registration once deployed.",
+        "token_program": {
+          "name": "SPL Token",
+          "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "registry_status": "pq_ready",
+          "upgrade_authority_posture": "immutable",
+          "upgrade_authority": {
+            "status": "immutable",
+            "authority": null,
+            "note": "Legacy BPF Loader v2 (immutable)."
+          },
+          "note": "The SPL Token program is immutable (legacy BPF Loader v2) and imports no elliptic-curve syscalls."
+        }
+      },
+      "is_native_mint": true,
+      "spl_mint_supply": "0",
+      "supply_note": "Native SOL total supply (uncapped; SPL wrapped mint account holds 0)",
+      "native_supply": {
+        "total_lamports": "639977788170953900",
+        "total_ui": "639,977,788.170953900",
+        "circulating_lamports": "596691501174122600",
+        "circulating_ui": "596,691,501.174122600",
+        "non_circulating_lamports": "43286286996831160",
+        "non_circulating_ui": "43,286,286.996831160",
+        "uncapped": true,
+        "slot": 486774047
+      },
+      "category": "Native"
+    },
+    {
+      "name": "USD Coin",
+      "symbol": "USDC",
+      "issuer": "Circle",
+      "icon": "/assets/mints/usdc.svg",
+      "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "rpc_slot": 486769535,
+      "token_program": "SPL Token",
+      "token_program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "decimals": 6,
+      "supply_raw": "7706469474469668",
+      "supply_ui": "7,706,469,474.469668",
+      "mint_authority": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+      "freeze_authority": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar",
+      "metadata_source": "metaplex",
+      "metaplex_metadata": {
+        "address": "5x38Kp4hvdomTCnCrAny4UtMUt5rQBdB6px2K1Ui45Wq",
+        "update_authority": "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9",
+        "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "uri": "",
+        "seller_fee_basis_points": 0,
+        "primary_sale_happened": false,
+        "is_mutable": true,
+        "pda_bump": 255
+      },
+      "extension_count": 0,
+      "extensions": [],
+      "post_quantum": {
+        "status": "authority_exposed",
+        "authority_posture": "ed25519_authority_active",
+        "on_curve_authority_count": 3,
+        "off_curve_authority_count": 0,
+        "active_authorities": [
+          {
+            "role": "Mint authority",
+            "authority": "BJE5MMbqXjVwjAF7oxwPYXnTXDyspzZyt4vwenNw5ruG",
+            "source": "mint",
+            "key_kind": "on_curve_ed25519",
+            "key_kind_label": "On-curve Ed25519",
+            "is_on_curve": true,
+            "controller": null,
+            "note": "Can mint new supply. On-curve Ed25519 key."
+          },
+          {
+            "role": "Freeze authority",
+            "authority": "7dGbd2QZcCKcTndnHcTL8q7SMVXAkp688NTQYwrRCrar",
+            "source": "mint",
+            "key_kind": "on_curve_ed25519",
+            "key_kind_label": "On-curve Ed25519",
+            "is_on_curve": true,
+            "controller": null,
+            "note": "Can freeze or thaw any token account of this mint. On-curve Ed25519 key."
+          },
+          {
+            "role": "Metadata update authority",
+            "authority": "2wmVCSfPxGPjrnMMn7rchp4uaeoTqN39mXFC2zhPdri9",
+            "source": "metaplex",
+            "key_kind": "on_curve_ed25519",
+            "key_kind_label": "On-curve Ed25519",
+            "is_on_curve": true,
+            "controller": null,
+            "note": "Can update the Metaplex metadata while it is mutable. On-curve Ed25519 key."
+          }
+        ],
+        "confidential_transfer": false,
+        "flags": [
+          {
+            "flag": "mint_authority_active",
+            "severity": "warning",
+            "note": "The mint authority is active: new tokens can still be minted."
+          }
+        ],
+        "summary": "3 active on-curve Ed25519 authorities control this mint until revoked, moved to a PDA-controlled multisig or smart account, a typed-signer address, or covered by a PQ Key Registry registration once deployed.",
+        "token_program": {
+          "name": "SPL Token",
+          "program_id": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+          "registry_status": "pq_ready",
+          "upgrade_authority_posture": "immutable",
+          "upgrade_authority": {
+            "status": "immutable",
+            "authority": null,
+            "note": "Legacy BPF Loader v2 (immutable)."
+          },
+          "note": "The SPL Token program is immutable (legacy BPF Loader v2) and imports no elliptic-curve syscalls."
+        }
+      },
+      "category": "Stablecoin · 1:1 USDC:USD"
+    }
+  ]
+}

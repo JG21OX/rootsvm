@@ -1,0 +1,101 @@
+{
+  "name": "Lean Client Mainnet",
+  "programs": [
+    {
+      "name": "Yield Lean",
+      "address": "Hex9cpYwiLWrqYVaGmGvEMVRzRNgSMkAzwCj5LAFCGBk"
+    },
+    {
+      "name": "Ratum",
+      "address": "raTm2F2agsf3k66D9daJbbF65LcdYvopt166dasnWGe"
+    },
+    {
+      "name": "Lean AMM v2",
+      "address": "E7t84KhzNoYonT5UmzYKPVvW3WJKazj2Q34A1fhiCDJs"
+    },
+    {
+      "name": "Lean Proof Market",
+      "address": "AE7m5Xh5aSFEBLsxV2Jukm87yswsC7QnNAt8iSvLkJEj"
+    },
+    {
+      "name": "Lean Farms reference farm",
+      "address": "3njEVuKyErGktSvog5Z8UAa9ivCaCStKPmSRPx9oVw4x"
+    },
+    {
+      "name": "Lean AMM",
+      "address": "AMXwyCL9aEBrbEWdMEi1ro89VCwPhNrQPdeRkGCf9n8E"
+    },
+    {
+      "name": "Lean Launch v5 - Lean AMM",
+      "address": "FgaGBnR2mw3Yjqifmb78JXBpDXHH2FkxbCxutHBdx44N"
+    },
+    {
+      "name": "Lean Launch v5 - Meteora DAMM v2",
+      "address": "C6ajA8V37cYSuDwxaiegExSAZ5CZNghs2ToXQwDLYFsj"
+    },
+    {
+      "name": "Lean Launch v5 - Raydium CPMM",
+      "address": "Hg6wmthzWZcsZAK2iq4kRSxYxVKLpyCgQGsfhbd3XLgd"
+    },
+    {
+      "name": "VOID burn",
+      "address": "3guTJTuSfGZAVHvUKMwNm2N6PGL9niqmgiQndtDeTvHo"
+    },
+    {
+      "name": "Percolator",
+      "address": "HYFrkpedXyt3sbUVx1BRaN8NifWyRtJR2u7DBJFxphFn"
+    },
+    {
+      "name": "Lean Launch / Lean AMM caps",
+      "address": "3dpY9YvXzBcJSJyd5WVVZTuGb62JAx8jrzeEXh5gjzsx"
+    },
+    {
+      "name": "Lean Launch / Raydium CPMM caps",
+      "address": "8tuBuzJUJmZJoio3ABmb72hK3BqtiVwoVkZbaADjWQZk"
+    },
+    {
+      "name": "Lean Launch / Meteora DAMM v2 caps",
+      "address": "DgQE5a31dfH57LTQhQQqRSfbTtoeCdmGPw3cWPXBiQL7"
+    },
+    {
+      "name": "leanr",
+      "address": "8ifi5NTe7tkG6FJu97fornk4LbLWemXK3TvRukfip4L8"
+    },
+    {
+      "name": "Sorryless",
+      "address": "7LkrYDeF8bdzVgaW3jRoa1ppbd27V4hVF8sZ7e2Z9Dyu"
+    },
+    {
+      "name": "reBase Price Observer",
+      "address": "3afQXVZFfYapdw8wvbC8ueHZJFJZnJEf9md6jFhmM8cs"
+    },
+    {
+      "name": "reBase Router",
+      "address": "HxfTvwGHNXTeZL91YRoJ13LseDE5M4bHdxZSK7s7V2Ya"
+    },
+    {
+      "name": "reBase Router",
+      "address": "3KJ6NJxvb9oWT5xQ4XnNhnYfXVZ6QiMqztf1KV3nxfZN",
+      "expected_hash": "b1f1d4a73818cefc3f3e37883ce57bebaf3a663b507b8603230fb86083da5a48",
+      "mints": [
+        "5tConchMtiR35zP76Vbz1uv8xoG5APhwchX36Cj8base"
+      ]
+    },
+    {
+      "name": "reBase Price Observer",
+      "address": "9r6KKsvm1iubwQgDKstKQqyZJxXr7KYA9MvAPBvAb1R",
+      "expected_hash": "2acfcf8035ee2ba94db171f149a125d365e8810d7c229ca270ae13d6cd4c1ae6",
+      "mints": [
+        "5tConchMtiR35zP76Vbz1uv8xoG5APhwchX36Cj8base"
+      ]
+    },
+    {
+      "name": "ToroSOL v2 Core",
+      "address": "54LiNvF98vqGxZvwsMtLiHrioJa779hWidbfWUBYaGNC"
+    },
+    {
+      "name": "ToroSOL v2.1 Full Parity",
+      "address": "EXne81o5kv69hVrGShNzj5QqEXNTJ2m9W2tWRYGxB2TY"
+    }
+  ]
+}

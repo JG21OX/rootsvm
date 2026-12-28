@@ -1,0 +1,16 @@
+[package]
+name = "rootsvm-lang"
+description = "RootSVM language (.rsvm) parser, static checker, Lean 4 proof emitter, and deterministic sBPF v3 ELF64 compiler."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+homepage.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rootsvm-audit = { path = "../rootsvm-audit", default-features = false }
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true

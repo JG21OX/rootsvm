@@ -1,0 +1,41 @@
+// Minimal verified vault program in the RootSVM language (.rsvm).
+program vault_v1 {
+  sbpf v3;
+  syscalls { sol_log_ }
+
+  account Vault {
+    authority: pubkey,
+    balance: u64,
+    max_balance: u64,
+    invariant balance <= max_balance
+  }
+
+  instruction deposit(
+    signer authority: Account,
+    mut vault: Account<Vault, owner = self>,
+    amount: u64,
+  ) -> Result<(), u64>
+    requires authority.key == vault.authority
+    requires amount > 0
+    requires vault.balance + amount <= vault.max_balance
+    ensures  vault.balance == old(vault.balance) + amount
+  {
+    vault.balance = checked_add(vault.balance, amount) else fail 1;
+    log("deposit");
+    ok
+  }
+
+  instruction withdraw(
+    signer authority: Account,
+    mut vault: Account<Vault, owner = self>,
+    amount: u64,
+  ) -> Result<(), u64>
+    requires authority.key == vault.authority
+    requires amount > 0 && amount <= vault.balance
+    ensures  vault.balance == old(vault.balance) - amount
+  {
+    vault.balance = checked_sub(vault.balance, amount) else fail 2;
+    log("withdraw");
+    ok
+  }
+}

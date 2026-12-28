@@ -1,0 +1,225 @@
+{
+  "name": "Solana Verified Ecosystem",
+  "programs": [
+    {
+      "name": "Jito Merkle Distributor",
+      "address": "mERKcfxMC5SqJn4Ld4BUris3WKZZ1ojjWJ3A3J5CKxv"
+    },
+    {
+      "name": "Kamino Farms",
+      "address": "FarmsPZpWu9i7Kky8tPN37rs2TpmMrAZrC7S7vJa91Hr"
+    },
+    {
+      "name": "Manifest",
+      "address": "MNFSTqtC93rEfYHB6hF82sKdZpUDFWkViLByLd1k1Ms"
+    },
+    {
+      "name": "Manifest Lock",
+      "address": "mLCzffjGP4UsUKEhfHND16dZUdJLwZv3LWAR55SwU6D"
+    },
+    {
+      "name": "Phoenix Seat Manager V1",
+      "address": "PSMxQbAoDWDbvd9ezQJgARyq6R9L5kJAasaLDVcZwf1"
+    },
+    {
+      "name": "Lighthouse Protocol",
+      "address": "L2TExMFKdjpN9kozasaurPirfHy9P8sbXoAN1qA3S95"
+    },
+    {
+      "name": "Marinade Validator Bonds",
+      "address": "vBoNdEvzMrSai7is21XgVYik65mqtaKXuSdMBJ1xkW4"
+    },
+    {
+      "name": "ORE",
+      "address": "oreV3EG1i9BEgiAJ8b177Z2S2rMarzak4NMv1kULvWv"
+    },
+    {
+      "name": "ORE Stake",
+      "address": "stakecNP3FpiExZPCgZfqRgumVzi6dNqnfrjwXyTgeH"
+    },
+    {
+      "name": "ORE Mint",
+      "address": "mintzxW6Kckmeyh1h6Zfdj9QcYgCzhPSGiC8ChZ6fCx"
+    },
+    {
+      "name": "ORE LST",
+      "address": "storeD7bEkywTTMrje19WRoyrkEhbhrvyjVnLxWih6a"
+    },
+    {
+      "name": "Regolith Entropy",
+      "address": "3jSkUuYBoJzQPMEzTvkDFXCZUBksPamrVhrnHR9igu2X"
+    },
+    {
+      "name": "Fragmetric Restaking",
+      "address": "fragnAis7Bp6FTsMoa6YcH8UffhEw43Ph79qAiK3iF3"
+    },
+    {
+      "name": "Fragmetric solv",
+      "address": "FSoLvf9dv17a4DzMGYKxqFnDGj9EiXRW5wKrwQ39UDH"
+    },
+    {
+      "name": "Sanctum Lido SOL Value Calculator",
+      "address": "1idUSy4MGGKyKhvjSnGZ6Zc7Q4eKQcibym4BkEEw9KR"
+    },
+    {
+      "name": "Sanctum Flat Fee Pricing Program",
+      "address": "f1tUoNEKrDp1oeGn4zxr7bh41eN6VcfHjfrL3ZqQday"
+    },
+    {
+      "name": "Sanctum Marinade SOL Value Calculator",
+      "address": "mare3SCyfZkAndpBRBeonETmkCCB3TJTTrz8ZN2dnhP"
+    },
+    {
+      "name": "Sanctum SPL SOL Value Calculator",
+      "address": "sp1V4h2gWorkGhVcazBc22Hfo2f5sd7jcjT4EDPrWFF"
+    },
+    {
+      "name": "Sanctum SPL Stake Pool SOL Value Calculator",
+      "address": "sspUE1vrh7xRoXxGsg7vR1zde2WdGtJRbyK9uRumBDy"
+    },
+    {
+      "name": "Sanctum wSOL SOL Value Calculator",
+      "address": "wsoGmxQLSvwWpuaidCApxN5kEowLe2HLQLJhCQnj4bE"
+    },
+    {
+      "name": "Meta Pool Restake Aggregator",
+      "address": "MPSoLoEnfNRFReRZSVH2V8AffSmWSR4dVoBLFm1YpAW"
+    },
+    {
+      "name": "Ondo Global Markets Program",
+      "address": "XzTT4XB8m7sLD2xi6snefSasaswsKCxx5Tifjondogm"
+    },
+    {
+      "name": "MagicBlock Delegation Program",
+      "address": "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh"
+    },
+    {
+      "name": "MagicBlock VRF",
+      "address": "Vrf1RNUjXmQGjmQrQLvJHs9SNkvDJEsRVFPkfSQUwGz"
+    },
+    {
+      "name": "Code VM",
+      "address": "vmZ1WUq8SxjBWcaeTCvgJRZbS84R61uniFsQy5YMRTJ"
+    },
+    {
+      "name": "Flipcash Reserve Contract",
+      "address": "ccJYP5gjZqcEHaphcxAZvkxCrnTVfYMjyhSYkpQtf8Z"
+    },
+    {
+      "name": "CoW Protocol Settlement",
+      "address": "EzHqcdJssenE2R8xogJ8wpL66PRQet9M6ubpsX4QxpPb"
+    },
+    {
+      "name": "1inch Fusion Swap",
+      "address": "HNarfxC3kYMMhFkxUFeYb8wHVdPzY5t9pupqW5fL2meM"
+    },
+    {
+      "name": "1inch Fusion Whitelist",
+      "address": "5jzZhrzqkbdwp5d3J1XbmaXMRnqeXimM1mDMoGHyvR7S"
+    },
+    {
+      "name": "Solana Foundation Governance Program",
+      "address": "govYkyQ3ePtGULAtY6V75qjWE8UH4vCUVQ1W4HdCAZU"
+    },
+    {
+      "name": "Solana Foundation NCN Snapshot",
+      "address": "ncnwF8AgynRcdEnGLcprSQNaKvgSMTgk3yPRc8cf9Zf"
+    },
+    {
+      "name": "Sunrise Stake",
+      "address": "sunzv8N3A8dRHwUBvxgRDEbWKk8t7yiHR4FLRgFsTX6"
+    },
+    {
+      "name": "Voter Stake Registry",
+      "address": "vsr2nfGVNHmSY8uxoBGqq8AQbwz3JwaEaHqGbsTPXqQ"
+    },
+    {
+      "name": "Sablier Lockup",
+      "address": "4EauRKrNErKfsR4XetEZJNmvACGHbHnHV4R5dvJuqupC"
+    },
+    {
+      "name": "Sablier Merkle Instant",
+      "address": "7XrxoQejBoGouW4V3aozTSwub7xSDjYqB4Go7YLjF9rV"
+    },
+    {
+      "name": "Upshift Vault",
+      "address": "up12bytoZBmwofqsySf2uqKQ7zpfeKiAWwfvqzJjtRt"
+    },
+    {
+      "name": "Upshift Withdrawal Queue",
+      "address": "upQhC7mgYwmHLVaatRWoGAu394piLT9th9FiQZHnPrW"
+    },
+    {
+      "name": "Ember Vaults",
+      "address": "9PrSpUnEBhM5XdZcSTwXNeY7BNpR4CfmrWTSW8SGg4Fd"
+    },
+    {
+      "name": "GMX-Solana Store Program",
+      "address": "Gmso1uvJnLbawvw7yezdfCDcPydwW2s2iqG3w6MDucLo"
+    },
+    {
+      "name": "GMX-Solana Treasury Program",
+      "address": "GTuvYD5SxkTq4FLG6JV1FQ5dkczr1AfgDcBHaFsBdtBg"
+    },
+    {
+      "name": "GMX-Solana Liquidity Provider Program",
+      "address": "LPMWczEVgXyQ3979XaqqEttanCXmYGvtJqPVtw1PvC8"
+    },
+    {
+      "name": "Omnipair",
+      "address": "omnixgS8fnqHfCcTGKWj6JtKjzpJZ1Y5y9pyFkQDkYE"
+    },
+    {
+      "name": "OnRe",
+      "address": "onreuGhHHgVzMWSkj2oQDLDtvvGvoepBPkqyaubFcwe"
+    },
+    {
+      "name": "M Earn Program",
+      "address": "mz2vDzjbQDUDXBH6FPF5s4odCJ4y8YLE5QWaZ8XdZ9Z"
+    },
+    {
+      "name": "M0 Extension Program",
+      "address": "mextzNVPUbLbvyBwqBqnC5J1SSwjDLjjR4yppf6EBzc"
+    },
+    {
+      "name": "M0 Swap Program",
+      "address": "MSwapi3WhNKMUGm9YrxGhypgUEt7wYQH3ZgG32XoWzH"
+    },
+    {
+      "name": "Blueshift Vector",
+      "address": "vector6ET6FCE7SuVSX4sySruk7LmVKbgrHKfGZMeny"
+    },
+    {
+      "name": "DAWN",
+      "address": "DawnxS4Adzh591GmqiDNfrSZBS4ENdQ9VDRStRJJ8qt7"
+    },
+    {
+      "name": "Paxos Minter Controller",
+      "address": "G1SRHec1Mig66xKJ169kmmVRy4WX81VLKCUfdExThQdo"
+    },
+    {
+      "name": "Pump.fun Transfer Hook Authority",
+      "address": "333UA891CYPpAJAthphPT3hg1EkUBLhNFoP9HoWW3nug"
+    },
+    {
+      "name": "Wormhole Verify VAA",
+      "address": "EFaNWErqAtVWufdNb7yofSHHfWFos843DFpu4JBw24at"
+    },
+    {
+      "name": "Wormhole Post Message",
+      "address": "EtZMZM22ViKMo4r5y4Anovs3wKQ2owUmDpjygnMMcdEX"
+    },
+    {
+      "name": "Nosana Staking",
+      "address": "nosScmHY2uR24Zh751PmGj9ww9QRNHewh9H59AfrTJE"
+    },
+    {
+      "name": "Nosana Rewards",
+      "address": "nosRB8DUV67oLNrL45bo2pFLrmsWPiewe2Lk2DRNYCp"
+    },
+    {
+      "name": "Nosana Pools",
+      "address": "nosPdZrfDzND1LAR28FLMDEATUPK53K8xbRBXAirevD"
+    }
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "name": "Solana Bridges, Oracles & DePIN",
+  "programs": [
+    {
+      "name": "Circle CCTP MessageTransmitter",
+      "address": "CCTPmbSD7gX1bxKPAmg77w8oFzNFpaQiQUWD43TKaecd"
+    },
+    {
+      "name": "Circle CCTP TokenMessengerMinter",
+      "address": "CCTPiPYPc6AsJuwueEnWgSgucamXDZwBd53dQ11YiKX3"
+    },
+    {
+      "name": "Circle CCTP MessageTransmitterV2",
+      "address": "CCTPV2Sm4AdWt5296sk4P66VBZ7bEhcARwFaaS9YPbeC"
+    },
+    {
+      "name": "Circle CCTP TokenMessengerMinterV2",
+      "address": "CCTPV2vPZJS2u2BBsUoscuikbYjnpFmbFsvVuJdgUMQe"
+    },
+    {
+      "name": "deBridge DLN Source",
+      "address": "src5qyZHqTqecJV4aY6Cb6zDZLMDzrDKKezs22MPHr4"
+    },
+    {
+      "name": "deBridge DLN Destination",
+      "address": "dst5MGcFPoBeREFAA5E3tU5ij8m5uVYwkzkSAbsLbNo"
+    },
+    {
+      "name": "Mayan Swift v2",
+      "address": "mayan34VedncxdK2XobtvWFDXQASUTBXhUVzt2kKgny"
+    },
+    {
+      "name": "Mayan Swift",
+      "address": "BLZRi6frs4X4DNLw56V4EXai1b6QVESN1BhHBTYM9VcY"
+    },
+    {
+      "name": "Mayan MCTP",
+      "address": "dkpZqrxHFrhziEMQ931GLtfy11nFkCsfMftH9u6QwBU"
+    },
+    {
+      "name": "Mayan Fast MCTP",
+      "address": "Gx9rivpS3YR8pBFwMuP6omYqVxunpLvLkNn7ubNyuZZ5"
+    },
+    {
+      "name": "Chainlink CCIP Router",
+      "address": "Ccip842gzYHhvdDkSyi2YVCoAWPbYJoApMFzSxQroE9C"
+    },
+    {
+      "name": "Chainlink CCIP OffRamp",
+      "address": "off43sBHBsmWTU6VbfwKYCNwyJ4rSDhunYvz3QL7bF9"
+    },
+    {
+      "name": "Chainlink CCIP Fee Quoter",
+      "address": "FeeQPGkKDeRV1MgoYfMH6L8o3KeuYjwUZrgn4LRKfjHi"
+    },
+    {
+      "name": "Chainlink CCIP RMN Remote",
+      "address": "RmnXLft1mSEwDgMKu2okYuHkiazxntFFcZFrrcXxYg7"
+    },
+    {
+      "name": "Chainlink CCIP Executor",
+      "address": "Exex3nkLcxMFASH75gudot5ZSQXUMRc8BrYaYHTDJrt4"
+    },
+    {
+      "name": "Chainlink CCIP Committee Verifier",
+      "address": "CV2s8jsYhx9th8pyZ4pN7apLELAB42e5j4XqWhqTdWCm"
+    },
+    {
+      "name": "Chainlink CCIP Burn/Mint Token Pool",
+      "address": "41FGToCmdaWa1dgZLKFAjvmx6e6AjVTX7SVRibvsMGVB"
+    },
+    {
+      "name": "Chainlink CCIP Lock/Release Token Pool",
+      "address": "8eqh8wppT9c5rw4ERqNCffvU6cNFJWff9WmkcYtmGiqC"
+    },
+    {
+      "name": "Axelar Gateway",
+      "address": "gtwqvLL93XK7pC2eMvfGamqokvs19AytzaVhrL2iKiz"
+    },
+    {
+      "name": "Axelar Interchain Token Service",
+      "address": "itsAUdHnV2K99ppbM6d6WUDac8MD54RAE7dUKHnw1Eg"
+    },
+    {
+      "name": "Axelar Gas Service",
+      "address": "gaszjG8797GGm8oACCzH2KLLifGp2nugKkLwaecwBjT"
+    },
+    {
+      "name": "Across SVM Spoke",
+      "address": "DLv3NggMiSaef97YCkew5xKUHDh13tVGZ7tydt3ZeAru"
+    },
+    {
+      "name": "LI.FI Solana Program",
+      "address": "3i5JeuZuUxeKtVysUnwQNGerJP2bSMX9fTFfS4Nxe3Br"
+    },
+    {
+      "name": "Lombard Finance Token Pool",
+      "address": "Lomb8TTCwJKEhZrJ1J8UbsCRjNSf7NNQUEr4qo3dkSk"
+    },
+    {
+      "name": "M0 Portal Wormhole Adapter",
+      "address": "mzp1q2j5Hr1QuLC3KFBCAUz5aUckT6qyuZKZ3WJnMmY"
+    },
+    {
+      "name": "M0 Portal Hyperlane Adapter",
+      "address": "mZhPGteS36G7FhMTcRofLQU8ocBNAsGq7u8SKSHfL2X"
+    },
+    {
+      "name": "Kamino Scope",
+      "address": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ"
+    },
+    {
+      "name": "RedStone Solana Price Adapter",
+      "address": "REDSTBDUecGjwXd6YGPzHSvEUBHQqVRfCcjUVgPiHsr"
+    },
+    {
+      "name": "Stork Oracle",
+      "address": "stork1JUZMKYgjNagHiK2KdMmb42iTnYe9bYUCDUk8n"
+    },
+    {
+      "name": "MagicBlock Ephemeral Oracle",
+      "address": "PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd"
+    },
+    {
+      "name": "Ondo Continuous Price Oracle",
+      "address": "pL3mRQEjGHJqmEXhEcwJC8tEUKYGtuAP1yDNneXondo"
+    },
+    {
+      "name": "Pyth Publisher Caps",
+      "address": "pytcD8uUjPxSLMsNqoVnm9dXQw9tKJJf3CQnGwa8oL7"
+    },
+    {
+      "name": "Nosana Jobs",
+      "address": "nosJhNRqr2bc9g1nfGDcXXTXvYUmxD4cVwy2pMWhrYM"
+    },
+    {
+      "name": "Nosana Nodes",
+      "address": "nosNeZR64wiEhQc5j251bsP4WqDabT6hmz4PHyoHLGD"
+    },
+    {
+      "name": "Helium Modular Governance",
+      "address": "propFYxqmVcufMhk5esNMrexq2ogHbbC2kP9PU1qxKs"
+    },
+    {
+      "name": "LayerZero v2 Endpoint",
+      "address": "76y77prsiCMvXMjuoZ5VRrhG5qYBrUMYTE5WgHqgjEn6"
+    },
+    {
+      "name": "LayerZero v2 ULN",
+      "address": "7a4WjyR8VZ7yZz5XJAKm39BUGn5iT9CKcv2pmG9tdXVH"
+    },
+    {
+      "name": "LayerZero v2 Executor",
+      "address": "6doghB248px58JSSwG4qejQ46kFMW4AMj7vzJnWZHNZn"
+    },
+    {
+      "name": "LayerZero v2 DVN",
+      "address": "HtEYV4xB4wvsj5fgTkcfuChYpvGYzgzwvNhgDZQNh7wW"
+    },
+    {
+      "name": "LayerZero v2 PriceFeed",
+      "address": "8ahPGPjEbpgGaZx2NV1iG5Shj7TDwvsjkEDcGWjt94TP"
+    },
+    {
+      "name": "LayerZero v2 Blocked MessageLib",
+      "address": "2XrYqmhBMPJgDsb4SVbjV1PnJBprurd5bzRCkHwiFCJB"
+    },
+    {
+      "name": "Wormhole NFT Bridge",
+      "address": "WnFt12ZrnzZrFZkt2xsNsaNWoQribnuQ5B5FrDbwDhD"
+    },
+    {
+      "name": "Pyth Price Feed v2",
+      "address": "FsJ3A3u2vn5cTVofAjvy6y5kwABJAqYWpe4975bi2epH"
+    },
+    {
+      "name": "Pyth Lazer",
+      "address": "pytd2yyk641x7ak7mkaasSJVXh6YYZnC7wTmtgAyxPt"
+    },
+    {
+      "name": "Switchboard v2",
+      "address": "SW1TCH7qEPTdLsDHRgPuMQjbQxKdH2aBStViMFnt64f"
+    },
+    {
+      "name": "Chainlink Data Feeds Store",
+      "address": "HEvSKofvBgfaexv23kMabbYqxasxU3mQ4ibBMEmJWHny"
+    },
+    {
+      "name": "Chainlink OCR2 Oracle",
+      "address": "cjg3oHmg9uuPsP8D6g29NWvhySJkdYdAo9D25PRbKXJ"
+    },
+    {
+      "name": "Chainlink Data Streams Verifier",
+      "address": "Gt9S41PtjR58CbG9JhJ3J6vxesqrNAswbWYbLNTMZA3c"
+    },
+    {
+      "name": "ORAO VRF v2",
+      "address": "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y"
+    },
+    {
+      "name": "Helium Lazy Distributor",
+      "address": "1azyuavdMyvsivtNxPoz6SucD18eDHeXzFCUPq5XU7w"
+    },
+    {
+      "name": "Helium Sub DAOs",
+      "address": "hdaoVTCqhfHHo75XdAMxBKdUqvq1i5bF23sisBqVgGR"
+    },
+    {
+      "name": "Helium Data Credits",
+      "address": "credMBJhYFzfn7NxBMdU4aUqFggAjgztaCcv2Fo6fPT"
+    },
+    {
+      "name": "Helium Entity Manager",
+      "address": "hemjuPXBpNvggtaUnN1MwT3wrdhttKEfosTcc2P9Pg8"
+    },
+    {
+      "name": "Helium Circuit Breaker",
+      "address": "circAbx64bbsscPbQzZAUvuXpHqrCe6fLMzc2uKXz9g"
+    },
+    {
+      "name": "Helium Treasury Management",
+      "address": "treaf4wWBBty3fHdyBpo35Mz84M8k3heKXmjmi9vFt5"
+    },
+    {
+      "name": "Helium Lazy Transactions",
+      "address": "1atrmQs3eq1N2FEYWu6tyTXbCjP4uQwExpjtnhXtS8h"
+    },
+    {
+      "name": "Helium Price Oracle",
+      "address": "porcSnvH9pvcYPmQ65Y8qcZSRxQBiBBQX7UV5nmBegy"
+    },
+    {
+      "name": "Helium Rewards Oracle",
+      "address": "rorcfdX4h9m9swCKgcypaHJ8NGYVANBpmV9EHn3cYrF"
+    },
+    {
+      "name": "Helium Voter Stake Registry",
+      "address": "hvsrNC3NKbcryqDs2DocYHZ9yPKEVzdSjQG6RVtK1s8"
+    },
+    {
+      "name": "Helium Fanout",
+      "address": "fanqeMu3fw8R4LwKNbahPtYXJsyLL6NXyfe2BqzhfB6"
+    },
+    {
+      "name": "Helium Mobile Entity Manager",
+      "address": "memMa1HG4odAFmUbGWfPwS1WWfK95k99F2YTkGvyxZr"
+    },
+    {
+      "name": "Helium Hexboosting",
+      "address": "hexbnKYoA2GercNNhHUCCfrTRWrHjT6ujKPXTa5NPqJ"
+    },
+    {
+      "name": "Helium No-Emit",
+      "address": "noEmmgLmQdk6DLiPV8CSwQv3qQDyGEhz9m5A4zhtByv"
+    },
+    {
+      "name": "Helium HPL Crons",
+      "address": "hcrLPFgFUY6sCUKzqLWxXx5bntDiDCrAZVcrXfx9AHu"
+    },
+    {
+      "name": "Helium Mini Fanout",
+      "address": "mfanLprNnaiP4RX9Zz1BMcDosYHCqnG24H1fMEbi9Gn"
+    },
+    {
+      "name": "Helium Welcome Pack",
+      "address": "we1cGnTxTkDP9Sk49dw1d3T7ik7V2NfnY4qDGCDHXfC"
+    },
+    {
+      "name": "Helium DC Auto Top-Up",
+      "address": "topqqzQZroCyRrgyM5zVq6xkFDVnfF13iixSjajydgU"
+    },
+    {
+      "name": "Helium TukTuk",
+      "address": "tuktukUrfhXT6ZT77QTU8RQtvgL967uRuVagWF57zVA"
+    },
+    {
+      "name": "Helium Cron",
+      "address": "cronAjRZnJn3MTP3B9kE62NWDrjSuAPVXf9c4hu4grM"
+    },
+    {
+      "name": "Helium NFT Proxy",
+      "address": "nprx42sXf5rpVnwBWEdRg1d8tuCWsTuVLys1pRWwE6p"
+    },
+    {
+      "name": "Helium Org",
+      "address": "orgdXvHVLkWgBYerptASkAwkZAE563CJUu717dMNx5f"
+    },
+    {
+      "name": "Helium State Controller",
+      "address": "stcfiqW3fwD9QCd8Bqr1NBLrs7dftZHBQe7RiMMA4aM"
+    },
+    {
+      "name": "deBridge Gateway",
+      "address": "DEbrdGj3HsRsAzx6uH4MKyREKxVAfBydijLUF3ygsFfh"
+    },
+    {
+      "name": "Pyth Push Oracle",
+      "address": "pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT"
+    },
+    {
+      "name": "Pyth Oracle v1",
+      "address": "pyt2F414BA6dPttK6RddPZUdHfapoBN24GL5wbrPCou"
+    },
+    {
+      "name": "Shadow Drive",
+      "address": "2e1wdyNhUvE76y6yUCvah2KaviavMJYKoRun8acMRBZZ"
+    },
+    {
+      "name": "Lombard LBTC",
+      "address": "LomP48F7bLbKyMRHHsDVt7wuHaUQvQnVVspjcbfuAek"
+    },
+    {
+      "name": "SolvBTC",
+      "address": "soLv1S6GsAEVEnXmVY3oz6GtrNJteQ28iTyRQrHXvkz"
+    }
+  ]
+}
