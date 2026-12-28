@@ -113,7 +113,7 @@ test("WASM build remaps local paths and brand assets are reserved", () => {
   const source = fs.readFileSync(script, "utf8");
   assert.ok(source.includes('--remap-path-prefix=' + '$' + '{HOME}=/build'));
   assert.ok(source.includes('--remap-path-prefix=' + '$' + '{ROOT_DIR}=/src'));
-  const notice = read("LICENSE").split("Brand and Logo Notice")[1];
+  const notice = read("TRADEMARKS.md");
   for (const name of ["site/assets/favicon-16.png", "site/assets/favicon-32.png", "site/assets/og-card.png"]) {
     assert.ok(notice.includes(name), name);
     assert.ok(fs.existsSync(path.join(repo, name)), name);

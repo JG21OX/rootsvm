@@ -178,8 +178,10 @@ Common audit options:
 cargo test
 ```
 
-## License & Brand Notice
+## License
 
 The source code and documentation are licensed under the MIT License. See [LICENSE](LICENSE).
 
-© 2026 RootSVM. All rights reserved for the RootSVM name, wordmark, and logo assets (`site/assets/rootsvm-*`). The MIT License does not grant any license or right to use these brand assets, except as needed for reasonable factual reference to the project.
+The RootSVM name, wordmark, and logo are not covered by the MIT License. See [TRADEMARKS.md](TRADEMARKS.md).
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md). Committed binary assets can be checked against [CHECKSUMS.sha256](CHECKSUMS.sha256).
