@@ -1,0 +1,128 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify tag, checksums, and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the tag matches the workspace version
+        run: |
+          version="$(awk '/^\[workspace\.package\]/ { in_pkg = 1; next } /^\[/ { in_pkg = 0 } in_pkg && /^version = / { gsub(/"/, "", $3); print $3; exit }' Cargo.toml)"
+          if [ -z "$version" ]; then
+            echo "Could not read the workspace version from Cargo.toml"
+            exit 1
+          fi
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match workspace version $version (expected v$version)"
+            exit 1
+          fi
+          echo "Tag $GITHUB_REF_NAME matches workspace version $version"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: sha256sum -c CHECKSUMS.sha256
+      - run: node --test tests/*.test.mjs
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace --locked
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  build:
+    name: Build ${{ matrix.archive }}
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            archive: linux-x86_64
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            archive: macos-arm64
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            archive: macos-x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Build the rootsvm CLI
+        run: cargo build --release --locked -p rootsvm-cli --target ${{ matrix.target }}
+      - name: Package the release archive
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          name="rootsvm-${tag}-${{ matrix.archive }}"
+          mkdir -p "dist/$name"
+          cp "target/${{ matrix.target }}/release/rootsvm" "dist/$name/rootsvm"
+          cp LICENSE TRADEMARKS.md README.md "dist/$name/"
+          tar -czf "$name.tar.gz" -C dist "$name"
+          tar -tzf "$name.tar.gz"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rootsvm-${{ github.ref_name }}-${{ matrix.archive }}
+          path: rootsvm-${{ github.ref_name }}-${{ matrix.archive }}.tar.gz
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Stage release assets and write SHA256SUMS.txt
+        run: |
+          tag="$GITHUB_REF_NAME"
+          mkdir -p release
+          cp artifacts/*.tar.gz release/
+          cp site/assets/rootsvm_wasm.wasm site/assets/vault_v1.so release/
+          cd release
+          for archive in linux-x86_64 macos-arm64 macos-x86_64; do
+            test -f "rootsvm-${tag}-${archive}.tar.gz"
+          done
+          test "$(ls -1 *.tar.gz | wc -l)" -eq 3
+          sha256sum "rootsvm-${tag}-linux-x86_64.tar.gz" "rootsvm-${tag}-macos-arm64.tar.gz" "rootsvm-${tag}-macos-x86_64.tar.gz" rootsvm_wasm.wasm vault_v1.so > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Collect release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md | sed -e '/./,$!d' > release-notes.md
+          cat release-notes.md
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [ -s release-notes.md ]; then
+            gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "RootSVM $tag" --notes-file release-notes.md --generate-notes
+          else
+            gh release create "$tag" release/* --repo "$GITHUB_REPOSITORY" --verify-tag --title "RootSVM $tag" --generate-notes
+          fi

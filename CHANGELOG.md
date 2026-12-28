@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to RootSVM are documented in this file.
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-28
+
+Initial release of RootSVM.
+
+### Added
+
+- sBPF ELF inspector: pure-Rust ELF64 parser that detects the sBPF ISA version (`v0`–`v3`), validates strict SIMD-0189 sBPF `v3` headers, and decodes invoked Solana syscalls.
+- Solana program and token mint auditor: upgrade authority decoding for the BPF Upgradeable Loader, dual ProgramData SHA-256 digests (padded and stripped), mint and metadata checks, and Lean Client receipt attribution.
+- Post-quantum readiness analysis: classifies programs by elliptic-curve syscall imports, embedded signature-verification precompile program IDs, and upgrade authority posture.
+- Build verification: compares a local `.so` artifact against an on-chain `ProgramData` account.
+- RootSVM language (`.rsvm`): parser, static checker, deterministic sBPF `v3` ELF64 compiler, and Lean 4 proof emitter, with emitted proofs verified by Lean 4.36.0 in CI.
+- WASM browser runtime for compiling `.rsvm` programs in the rootsvm.com Playground.
+- `rootsvm` command-line interface with `audit`, `elf`, `verify-build`, and `compile` commands.
+- Mainnet Program Registry of 352 programs and a Token Mints Registry of 14 token mints on [rootsvm.com](https://rootsvm.com).
+- Security policy, `/.well-known/security.txt`, trademarks notice, and `CHECKSUMS.sha256` for committed binary assets.
+- Release archives of the `rootsvm` CLI for Linux x86_64, macOS arm64, and macOS x86_64, published with `SHA256SUMS.txt`.

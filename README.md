@@ -178,6 +178,18 @@ Common audit options:
 cargo test
 ```
 
+## Releases & Verification
+
+Tagged releases on [GitHub Releases](https://github.com/JG21OX/rootsvm/releases) publish `rootsvm` CLI archives for Linux x86_64, macOS arm64, and macOS x86_64, along with `rootsvm_wasm.wasm`, `vault_v1.so`, and `SHA256SUMS.txt`. Each CLI archive contains the `rootsvm` binary, `LICENSE`, `TRADEMARKS.md`, and `README.md`.
+
+Download the archive for your platform and `SHA256SUMS.txt` into the same directory, then check the archive against its listed digest:
+
+```sh
+grep '  rootsvm-v0.1.0-linux-x86_64.tar.gz$' SHA256SUMS.txt | sha256sum -c -
+```
+
+Use the archive name you downloaded. On macOS, run `shasum -a 256 -c -` instead of `sha256sum -c -`. If every file listed in `SHA256SUMS.txt` is in the directory, `sha256sum -c SHA256SUMS.txt` checks all of them. Each checked file must report `OK`.
+
 ## License
 
 The source code and documentation are licensed under the MIT License. See [LICENSE](LICENSE).
