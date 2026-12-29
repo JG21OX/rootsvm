@@ -8,7 +8,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "MIT"
 homepage = "https://rootsvm.com"
@@ -17,8 +17,8 @@ authors = ["JG21OX <hello@countyroot.com>"]
 rust-version = "1.85"
 
 [workspace.dependencies]
-rootsvm-audit = { path = "crates/rootsvm-audit", version = "0.1.0" }
-rootsvm-lang = { path = "crates/rootsvm-lang", version = "0.1.0" }
+rootsvm-audit = { path = "crates/rootsvm-audit", version = "0.1.1" }
+rootsvm-lang = { path = "crates/rootsvm-lang", version = "0.1.1" }
 base64 = "0.22"
 bs58 = "0.5"
 clap = { version = "4.5", features = ["derive"] }

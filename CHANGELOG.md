@@ -4,6 +4,12 @@ All notable changes to RootSVM are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-28
+
+### Changed
+
+- Release workflow builds both macOS archives in one job.
+
 ## [0.1.0] - 2026-12-28
 
 Initial release of RootSVM.

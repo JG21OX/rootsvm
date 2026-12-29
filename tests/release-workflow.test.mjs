@@ -60,18 +60,21 @@ test("release build job packages the rootsvm CLI for Linux x86_64 and macOS arm6
   assert.match(build, /needs: verify/);
   const cli = read("crates/rootsvm-cli/Cargo.toml");
   assert.match(cli, /\[\[bin\]\]\nname = "rootsvm"/);
-  for (const [target, os, archive] of [
-    ["x86_64-unknown-linux-gnu", "ubuntu-latest", "linux-x86_64"],
-    ["aarch64-apple-darwin", "macos-latest", "macos-arm64"],
-    ["x86_64-apple-darwin", "macos-latest", "macos-x86_64"],
+  for (const entry of [
+    "- platform: linux-x86_64\n            os: ubuntu-latest\n            targets: x86_64-unknown-linux-gnu\n            archives: linux-x86_64",
+    "- platform: macos\n            os: macos-latest\n            targets: aarch64-apple-darwin x86_64-apple-darwin\n            archives: macos-arm64 macos-x86_64",
   ]) {
-    assert.ok(build.includes(`- target: ${target}\n            os: ${os}\n            archive: ${archive}`), target);
+    assert.ok(build.includes(entry), entry);
   }
-  assert.ok(build.includes("cargo build --release --locked -p rootsvm-cli --target ${{ matrix.target }}"));
-  assert.ok(build.includes("target/${{ matrix.target }}/release/rootsvm"));
+  assert.equal((build.match(/os: macos-latest/g) ?? []).length, 1);
+  assert.equal((build.match(/^          - platform: /gm) ?? []).length, 2);
+  assert.ok(build.includes("targets: ${{ matrix.targets }}"));
+  assert.ok(build.includes('cargo build --release --locked -p rootsvm-cli --target "$target"'));
+  assert.ok(build.includes('cp "target/${target}/release/rootsvm" "dist/$name/rootsvm"'));
   assert.ok(build.includes("cp LICENSE TRADEMARKS.md README.md"));
-  assert.ok(build.includes('name="rootsvm-${tag}-${{ matrix.archive }}"'));
+  assert.ok(build.includes('name="rootsvm-${tag}-${archives[$i]}"'));
   assert.ok(build.includes("actions/upload-artifact@v4"));
+  assert.ok(build.includes("path: rootsvm-${{ github.ref_name }}-*.tar.gz"));
 });
 
 test("release publish job writes and checks SHA256SUMS.txt before creating the release", () => {

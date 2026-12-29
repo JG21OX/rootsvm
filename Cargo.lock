@@ -459,7 +459,7 @@ dependencies = [
 
 [[package]]
 name = "rootsvm-audit"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64",
  "bs58",
@@ -474,7 +474,7 @@ dependencies = [
 
 [[package]]
 name = "rootsvm-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "rootsvm-audit",
@@ -485,7 +485,7 @@ dependencies = [
 
 [[package]]
 name = "rootsvm-lang"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hex",
  "rootsvm-audit",
@@ -497,7 +497,7 @@ dependencies = [
 
 [[package]]
 name = "rootsvm-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64",
  "rootsvm-audit",

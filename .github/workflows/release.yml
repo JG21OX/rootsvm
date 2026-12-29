@@ -39,46 +39,49 @@ jobs:
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
   build:
-    name: Build ${{ matrix.archive }}
+    name: Build ${{ matrix.platform }}
     needs: verify
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - target: x86_64-unknown-linux-gnu
+          - platform: linux-x86_64
             os: ubuntu-latest
-            archive: linux-x86_64
-          - target: aarch64-apple-darwin
+            targets: x86_64-unknown-linux-gnu
+            archives: linux-x86_64
+          - platform: macos
             os: macos-latest
-            archive: macos-arm64
-          - target: x86_64-apple-darwin
-            os: macos-latest
-            archive: macos-x86_64
+            targets: aarch64-apple-darwin x86_64-apple-darwin
+            archives: macos-arm64 macos-x86_64
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.targets }}
       - uses: Swatinem/rust-cache@v2
         with:
-          key: ${{ matrix.target }}
-      - name: Build the rootsvm CLI
-        run: cargo build --release --locked -p rootsvm-cli --target ${{ matrix.target }}
-      - name: Package the release archive
+          key: ${{ matrix.platform }}
+      - name: Build and package the rootsvm CLI
         shell: bash
         run: |
           tag="$GITHUB_REF_NAME"
-          name="rootsvm-${tag}-${{ matrix.archive }}"
-          mkdir -p "dist/$name"
-          cp "target/${{ matrix.target }}/release/rootsvm" "dist/$name/rootsvm"
-          cp LICENSE TRADEMARKS.md README.md "dist/$name/"
-          tar -czf "$name.tar.gz" -C dist "$name"
-          tar -tzf "$name.tar.gz"
+          read -r -a targets <<< "${{ matrix.targets }}"
+          read -r -a archives <<< "${{ matrix.archives }}"
+          for i in "${!targets[@]}"; do
+            target="${targets[$i]}"
+            name="rootsvm-${tag}-${archives[$i]}"
+            cargo build --release --locked -p rootsvm-cli --target "$target"
+            mkdir -p "dist/$name"
+            cp "target/${target}/release/rootsvm" "dist/$name/rootsvm"
+            cp LICENSE TRADEMARKS.md README.md "dist/$name/"
+            tar -czf "$name.tar.gz" -C dist "$name"
+            tar -tzf "$name.tar.gz"
+          done
       - uses: actions/upload-artifact@v4
         with:
-          name: rootsvm-${{ github.ref_name }}-${{ matrix.archive }}
-          path: rootsvm-${{ github.ref_name }}-${{ matrix.archive }}.tar.gz
+          name: rootsvm-${{ github.ref_name }}-${{ matrix.platform }}
+          path: rootsvm-${{ github.ref_name }}-*.tar.gz
           if-no-files-found: error
 
   publish-release:
