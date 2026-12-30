@@ -26,6 +26,11 @@ import {
   parseTlvExtensions,
   tokenProgramName,
 } from "./mint.js";
+import {
+  DEFAULT_LEAN_API_URL,
+  buildProofChain,
+  fetchLeanProofsForProgram,
+} from "./proof-chain.js";
 
 const DEFAULT_RPC_URLS = [
   "https://solana-rpc.publicnode.com",
@@ -276,6 +281,9 @@ function evaluateVerifiedBuild(osecResult, liveDigests) {
   const execHash = cleanOptionalHex(d.executable_hash);
   const repoUrl = safeHttpsUrl(d.repo_url);
   const commit = typeof d.commit === "string" && d.commit.trim() ? d.commit.trim() : null;
+  const toolchain = [d.toolchain, d.compiler, d.docker_image, d.base_image, d.image, d.solana_version].find(
+    (v) => typeof v === "string" && v.trim()
+  )?.trim() || null;
 
   const osec = {
     api_url: osecResult.api_url,
@@ -285,6 +293,7 @@ function evaluateVerifiedBuild(osecResult, liveDigests) {
     on_chain_hash_matches: onChainHash ? matchDigest(onChainHash, liveDigests) : null,
     repo_url: repoUrl,
     commit,
+    toolchain,
     last_verified_at: d.last_verified_at || null,
   };
 
@@ -630,6 +639,7 @@ export async function auditProgramLive(programId, env = {}, cluster = "mainnet")
 
   const rpcUrl = resolveRpcUrls(env, cluster);
   const osecUrl = env.OSEC_API_URL || DEFAULT_OSEC_URL;
+  const leanUrl = env.LEAN_API_URL || DEFAULT_LEAN_API_URL;
   const isDevnet = cluster === "devnet";
 
   const [programInfo, osecPromise] = [
@@ -652,7 +662,25 @@ export async function auditProgramLive(programId, env = {}, cluster = "mainnet")
   const rawBytes = Array.isArray(dataField) && dataField[0] ? decodeBase64(dataField[0]) : new Uint8Array(0);
 
   if (owner === NATIVE_LOADER) {
-    const osecResult = await osecPromise;
+    const [osecResult, leanProofs] = await Promise.all([
+      osecPromise,
+      fetchLeanProofsForProgram(trimmed, { leanBase: leanUrl, cluster }),
+    ]);
+    const nativeUpgradeAuthority = {
+      status: "immutable",
+      authority: null,
+      note: "Native Solana runtime built-in program.",
+    };
+    const nativeVerifiedBuild = isDevnet ? { ...DEVNET_VERIFIED_BUILD } : {
+      status: "unverified",
+      source: null,
+      matched_digest: null,
+      published_hash: null,
+      repo_url: null,
+      commit: null,
+      note: "Native built-in program has no ProgramData ELF account.",
+      osec: osecResult.ok ? { api_url: osecResult.api_url, is_verified: Boolean(osecResult.data?.is_verified) } : null,
+    };
     return {
       status: 200,
       body: {
@@ -664,26 +692,20 @@ export async function auditProgramLive(programId, env = {}, cluster = "mainnet")
         loader_kind: "native",
         executable,
         lamports,
-        upgrade_authority: {
-          status: "immutable",
-          authority: null,
-          note: "Native Solana runtime built-in program.",
-        },
+        upgrade_authority: nativeUpgradeAuthority,
         programdata: null,
         last_deployed_slot: null,
         hashes: null,
         elf: null,
         post_quantum: null,
-        verified_build: isDevnet ? { ...DEVNET_VERIFIED_BUILD } : {
-          status: "unverified",
-          source: null,
-          matched_digest: null,
-          published_hash: null,
-          repo_url: null,
-          commit: null,
-          note: "Native built-in program has no ProgramData ELF account.",
-          osec: osecResult.ok ? { api_url: osecResult.api_url, is_verified: Boolean(osecResult.data?.is_verified) } : null,
-        },
+        verified_build: nativeVerifiedBuild,
+        proof_chain: buildProofChain({
+          programId: trimmed,
+          cluster,
+          upgradeAuthority: nativeUpgradeAuthority,
+          verifiedBuild: nativeVerifiedBuild,
+          leanProofs,
+        }),
         audited_at: new Date().toISOString(),
       },
     };
@@ -706,6 +728,8 @@ export async function auditProgramLive(programId, env = {}, cluster = "mainnet")
       },
     };
   }
+
+  const leanPromise = fetchLeanProofsForProgram(trimmed, { leanBase: leanUrl, cluster });
 
   let loaderKind = "unknown";
   let programdataAddress = null;
@@ -821,8 +845,15 @@ export async function auditProgramLive(programId, env = {}, cluster = "mainnet")
       }
     : { padded_sha256: "", stripped_sha256: "", elf_extent_sha256: null };
 
-  const osecResult = await osecPromise;
+  const [osecResult, leanProofs] = await Promise.all([osecPromise, leanPromise]);
   const verified_build = isDevnet ? { ...DEVNET_VERIFIED_BUILD } : evaluateVerifiedBuild(osecResult, liveDigests);
+  const proof_chain = buildProofChain({
+    programId: trimmed,
+    cluster,
+    upgradeAuthority,
+    verifiedBuild: verified_build,
+    leanProofs,
+  });
 
   return {
     status: 200,
@@ -859,6 +890,7 @@ export async function auditProgramLive(programId, env = {}, cluster = "mainnet")
           )
         : null,
       verified_build,
+      proof_chain,
       audited_at: new Date().toISOString(),
     },
   };

@@ -4,6 +4,13 @@ All notable changes to RootSVM are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- Five-link proof chain report (`proof_chain`) on `/api/audit` program responses and `/program/<ADDRESS>` pages, showing `model_proof`, `source_matches_model`, `compiler`, `bytecode_matches_source`, and `frozen` statuses with evidence and links.
+- Server-side Lean Client proof lookup (`/api/bounties` and `/api/programs/<ADDRESS>` directory proofs) with 15-minute caching and graceful fallback when Lean's API is unavailable.
+
 ## [0.1.1] - 2026-12-28
 
 ### Changed

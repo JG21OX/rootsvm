@@ -739,6 +739,103 @@ function renderLiveMintResult(box, d, snapshot = null) {
   bindLiveClose(box);
 }
 
+
+function proofChainStatusPill(status) {
+  if (status === "proved") return '<span class="pill pc-pill pc-proved">Proved</span>';
+  if (status === "checked") return '<span class="pill pc-pill pc-checked">Checked</span>';
+  if (status === "broken") return '<span class="pill pc-pill pc-broken">Broken</span>';
+  return '<span class="pill pc-pill pc-not-checked">Not checked</span>';
+}
+
+function proofChainSummaryLine(summary) {
+  if (!summary || typeof summary !== "object") return "";
+  const parts = [];
+  if (summary.proved) parts.push(fmtInt(summary.proved) + " proved");
+  if (summary.checked) parts.push(fmtInt(summary.checked) + " checked");
+  if (summary.broken) parts.push(fmtInt(summary.broken) + " broken");
+  if (summary.not_checked) parts.push(fmtInt(summary.not_checked) + " not checked");
+  return parts.join(" · ");
+}
+
+function renderProofChainSection(proofChain) {
+  if (!proofChain || !Array.isArray(proofChain.links) || proofChain.links.length === 0) {
+    return "";
+  }
+  const rows = proofChain.links
+    .map((link, idx) => {
+      let extraHtml = "";
+      if (link.id === "model_proof" && link.evidence && Array.isArray(link.evidence.proofs) && link.evidence.proofs.length > 0) {
+        const items = link.evidence.proofs
+          .map((p) => {
+            const href = safeHttpsUrl(p.url);
+            const titleHtml = href
+              ? '<a href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(p.title) + " ↗</a>"
+              : esc(p.title);
+            const tags = [];
+            if (p.level) tags.push('<span class="pc-tag pc-tag-level">' + esc(p.level) + "</span>");
+            if (p.source === "lean_bounty") tags.push('<span class="pc-tag">bounty</span>');
+            else if (p.source === "lean_directory") tags.push('<span class="pc-tag">directory</span>');
+            return "<li>" + titleHtml + (tags.length ? " " + tags.join(" ") : "") + "</li>";
+          })
+          .join("");
+        extraHtml = '<ul class="pc-proof-list">' + items + "</ul>";
+      } else if (Array.isArray(link.links) && link.links.length > 0) {
+        const linkItems = link.links
+          .map((item) => {
+            const href = safeHttpsUrl(item.url);
+            if (!href) return "";
+            return '<a class="pc-link" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(item.label || href) + " ↗</a>";
+          })
+          .filter(Boolean)
+          .join(" ");
+        if (linkItems) extraHtml = '<div class="pc-links">' + linkItems + "</div>";
+      }
+
+      return (
+        '<div class="pc-row">' +
+        '<div class="pc-step">' +
+        '<span class="pc-num">' +
+        String(idx + 1) +
+        "</span>" +
+        '<span class="pc-label">' +
+        esc(link.label || link.id) +
+        "</span>" +
+        "</div>" +
+        '<div class="pc-status">' +
+        proofChainStatusPill(link.status) +
+        "</div>" +
+        '<div class="pc-detail">' +
+        '<div class="pc-summary">' +
+        esc(link.summary || "") +
+        "</div>" +
+        extraHtml +
+        "</div>" +
+        "</div>"
+      );
+    })
+    .join("");
+
+  const summaryText = proofChainSummaryLine(proofChain.summary);
+  const footnote =
+    proofChain.note ||
+    "Shows what has been checked along the chain from formal proof to deployed bytecode, not a safety rating.";
+
+  return (
+    '<section class="proof-chain-panel" aria-label="Proof chain">' +
+    '<div class="pc-head">' +
+    '<h3 class="pc-title">Proof chain</h3>' +
+    (summaryText ? '<span class="pc-meta">' + esc(summaryText) + "</span>" : "") +
+    "</div>" +
+    '<div class="pc-rows">' +
+    rows +
+    "</div>" +
+    '<p class="pc-footnote">' +
+    esc(footnote) +
+    "</p>" +
+    "</section>"
+  );
+}
+
 function renderLiveAuditResult(box, d) {
   const cluster = clusterOf(d);
   const shareUrl = window.location.origin + "/program/" + d.program_id + clusterQuery(cluster);
@@ -871,6 +968,7 @@ function renderLiveAuditResult(box, d) {
     esc(vb ? vb.note : "") +
     "</div></div>" +
     "</div>" +
+    renderProofChainSection(d.proof_chain) +
     (function () {
       const pq =
         d.post_quantum ||
