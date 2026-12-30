@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- Token-2022 extension 21 is TokenGroup; ConfidentialMintBurn is 24. Mints with a TokenGroup extension are no longer flagged for confidential transfers.
+
 ### Added
 
 - Public `/api/v1/verdict` endpoint returning compact program and token mint audits, and a read-only MCP server at `/mcp` with `audit_program`, `audit_mint`, and `proof_chain` tools.

@@ -405,7 +405,7 @@ export function classifyAuthorityKey(address, controllers = null) {
 }
 
 function extensionFlag(ext) {
-  if (ext.type === 4 || ext.type === 16 || ext.type === 21) return "confidential_transfer";
+  if (ext.type === 4 || ext.type === 16 || ext.type === 24) return "confidential_transfer";
   if (ext.type === 12 && ext.delegate) return "permanent_delegate";
   if (ext.type === 6 && ext.state === 2) return "default_account_state_frozen";
   if (ext.type === 26 && ext.paused) return "paused";
@@ -479,9 +479,6 @@ export function assessMintPostQuantum(mint, extensions, metadata, opts = {}) {
         break;
       case 20:
         add("Group pointer authority", ext.authority, "Can change the token group address.", ext.name);
-        break;
-      case 21:
-        add("Confidential mint-burn authority", ext.authority, "Controls the Token-2022 confidential mint-burn configuration.", ext.name);
         break;
       case 22:
         add("Group member pointer authority", ext.authority, "Can change the token group member address.", ext.name);

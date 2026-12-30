@@ -652,6 +652,23 @@ mod tests {
     }
 
     #[test]
+    fn token2022_extension_type_names_match_spl_token_2022() {
+        let acct = Pubkey::new([1u8; 32]);
+        let owner = Pubkey::parse(TOKEN_2022).unwrap();
+        // TokenGroup (type 21, 72 bytes) and ConfidentialMintBurn (type 24).
+        for (type_id, len, name) in [(21u16, 72usize, "TokenGroup"), (24, 132, "ConfidentialMintBurn")] {
+            let mut buf = mint_bytes(None, None);
+            buf.resize(ACCOUNT_LEN, 0);
+            buf.push(1); // AccountType::Mint
+            push_tlv(&mut buf, type_id, &vec![0u8; len]);
+            let info = decode_mint(&acct, &owner, &buf).unwrap();
+            assert_eq!(info.extensions.len(), 1);
+            assert_eq!(info.extensions[0].type_id, type_id);
+            assert_eq!(info.extensions[0].name, name);
+        }
+    }
+
+    #[test]
     fn token2022_tlv_extensions_and_authorities_decoded() {
         let acct = Pubkey::new([1u8; 32]);
         let owner = Pubkey::parse(TOKEN_2022).unwrap();

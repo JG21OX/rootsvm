@@ -9,7 +9,7 @@ RootSVM language (`.rsvm`) compiler.
 
 ```toml
 [dependencies]
-rootsvm-lang = "0.1.0"
+rootsvm-lang = "0.1.1"
 ```
 
 The language specification is in [docs/LANGUAGE_SPEC.md](https://github.com/JG21OX/rootsvm/blob/main/docs/LANGUAGE_SPEC.md).
