@@ -12,6 +12,12 @@ https://rootsvm.com/api/v1/verdict?address=TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss62
 
 The JSON response has schema_version "1". Token supply is a decimal string in the token's smallest unit.
 
+## Registry changes
+
+GET https://rootsvm.com/api/v1/changes?limit=100
+
+Program upgrades, upgrade authority changes, closed programs, and token mint, freeze, and Token-2022 extension authority changes in the Mainnet registry, newest first. A daily check at 07:00 UTC compares finalized state with the previous check. The same list is on https://rootsvm.com/changes and as RSS at https://rootsvm.com/changes.xml.
+
 ## MCP server
 
 https://rootsvm.com/mcp
@@ -21,8 +27,9 @@ Streamable HTTP, read-only, no authentication required.
 - audit_program: program verdict
 - audit_mint: token mint verdict
 - proof_chain: full proof chain and evidence for a program
+- recent_changes: recent registry changes, with an optional limit
 
-Each tool takes address and an optional cluster (mainnet or devnet).
+audit_program, audit_mint, and proof_chain take address and an optional cluster (mainnet or devnet).
 
 ## Rate limits
 

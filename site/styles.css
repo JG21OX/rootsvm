@@ -1601,3 +1601,21 @@ body { background: var(--bg); }
     grid-column: 1 / -1;
   }
 }
+
+/* Registry changes page */
+.changes-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.changes-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.changes-table th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--faint); text-transform: uppercase; letter-spacing: 0.07em; padding: 11px 12px; background: var(--bg-2); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.changes-table td { padding: 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.changes-table td:nth-child(1), .changes-table td:nth-child(3) { white-space: nowrap; }
+.changes-table td:nth-child(2) div { display: inline; margin-left: 8px; white-space: nowrap; }
+.changes-table td.mono { font-size: 12.5px; }
+.changes-table .change-value { display: flex; flex-wrap: wrap; gap: 2px 8px; }
+.changes-table .change-value .muted { white-space: nowrap; }
+@media (max-width: 760px) {
+  .changes-table, .changes-table tbody, .changes-table tr, .changes-table td { display: block; width: 100%; }
+  .changes-table thead { display: none; }
+  .changes-table tr { padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .changes-table td { border: 0; padding: 4px 0; }
+  .changes-table td[data-label]::before { content: attr(data-label); display: block; color: var(--faint); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; }
+}

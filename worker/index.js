@@ -27,6 +27,7 @@ import {
   tokenProgramName,
 } from "./mint.js";
 import { agentResponse, isAgentPath, withAgentCors } from "./agents.js";
+import { changesRss, loadWatchData, runUpgradeWatch } from "./watch.js";
 import {
   DEFAULT_LEAN_API_URL,
   buildProofChain,
@@ -1372,9 +1373,17 @@ async function routeRequest(request, env, ctx) {
               cache: audit.headers.get("X-RootSVM-Cache"),
             };
           },
+          loadChanges: () => loadWatchData(env),
         })
       : await routeApiRequest(request, env, ctx, url, path);
     return withRateLimitHeaders(response, info);
+  }
+
+  if (path === "/changes.xml" && (request.method === "GET" || request.method === "HEAD")) {
+    const rss = changesRss(await loadWatchData(env));
+    return new Response(request.method === "HEAD" ? null : rss, {
+      headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "public, max-age=300" },
+    });
   }
 
   if (path === "/llms.txt" && (request.method === "GET" || request.method === "HEAD")) {
@@ -1413,6 +1422,15 @@ async function routeApiRequest(request, env, ctx, url, path) {
 }
 
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(
+      runUpgradeWatch(env, { rpcUrls: resolveRpcUrls(env, "mainnet") }).then(
+        (result) => console.log("upgrade watch", JSON.stringify(result)),
+        (err) => console.error("upgrade watch failed: " + String(err.message || err))
+      )
+    );
+  },
+
   async fetch(request, env, ctx) {
     const location = canonicalRedirectLocation(request.url);
     const response = location

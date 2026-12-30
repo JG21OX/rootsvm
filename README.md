@@ -142,7 +142,11 @@ curl -s "https://rootsvm.com/api/v1/verdict?address=EPjFWdd5AufqSSqeM2qN1xzybapC
 
 The response is a compact JSON summary of the same audit shown on rootsvm.com. Token `supply` is a decimal string in the token's smallest unit. Successful audits are cached for 60 seconds. The Worker limits API and MCP requests to 30 per minute per IP address in each Worker isolate.
 
-To add the MCP server, choose a remote server using Streamable HTTP in your MCP client and enter `https://rootsvm.com/mcp`. No authentication is needed. Its tools are `audit_program`, `audit_mint`, and `proof_chain`. Each takes `address` and an optional `cluster`.
+To add the MCP server, choose a remote server using Streamable HTTP in your MCP client and enter `https://rootsvm.com/mcp`. No authentication is needed. Its tools are `audit_program`, `audit_mint`, `proof_chain`, and `recent_changes`. The first three take `address` and an optional `cluster`.
+
+### Registry changes
+
+A daily check at 07:00 UTC compares each Mainnet registry program and token mint with the previous day's finalized state and records program upgrades, upgrade authority changes, closed programs, and mint, freeze, and Token-2022 extension authority changes. The results are listed at [rootsvm.com/changes](https://rootsvm.com/changes), as JSON at [`/api/v1/changes`](https://rootsvm.com/api/v1/changes), as RSS at [`/changes.xml`](https://rootsvm.com/changes.xml), and through the MCP `recent_changes` tool. The check stores its snapshot and change log in the Workers KV namespace bound as `WATCH`.
 
 ```sh
 curl -s https://rootsvm.com/mcp \

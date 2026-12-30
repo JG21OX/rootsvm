@@ -1,4 +1,5 @@
 import { TOKEN_2022_PROGRAM, flaggedExtensionNames } from "./mint.js";
+import { changesResponseBody } from "./watch.js";
 
 export const VERDICT_NOTE = "Facts from on-chain data and public sources, not a safety rating.";
 const MCP_BODY_LIMIT = 16 * 1024;
@@ -46,8 +47,32 @@ const TOOLS = [
 ].map((tool) => ({
   ...tool,
   inputSchema: INPUT_SCHEMA,
-  annotations: { readOnlyHint: true, openWorldHint: true },
 }));
+
+const RECENT_CHANGES_TOOL = {
+  name: "recent_changes",
+  title: "List recent registry changes",
+  description:
+    "List recent changes to RootSVM mainnet registry programs and token mints: program upgrades, upgrade authority changes, " +
+    "closed programs, and mint, freeze, and Token-2022 extension authority changes. " +
+    VERDICT_NOTE,
+  inputSchema: {
+    type: "object",
+    properties: {
+      limit: {
+        type: "integer",
+        minimum: 1,
+        maximum: 200,
+        default: 50,
+        description: "Maximum number of changes to return, newest first. Defaults to 50.",
+      },
+    },
+    additionalProperties: false,
+  },
+};
+
+TOOLS.push(RECENT_CHANGES_TOOL);
+for (const tool of TOOLS) tool.annotations = { readOnlyHint: true, openWorldHint: true };
 
 function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -257,12 +282,50 @@ async function readLimitedBody(request) {
   return new TextDecoder().decode(bytes);
 }
 
+function parseChangesLimit(raw, fallback, max) {
+  if (raw === undefined || raw === null) return fallback;
+  const n = typeof raw === "number" ? raw : /^[0-9]+$/.test(String(raw)) ? Number(raw) : NaN;
+  if (!Number.isInteger(n) || n < 1 || n > max) return null;
+  return n;
+}
+
+async function recentChangesTool(id, args, deps) {
+  if (!isObject(args)) return toolError(id, "Arguments must be an object.");
+  const extra = Object.keys(args).filter((key) => key !== "limit");
+  if (extra.length) return toolError(id, "Unknown argument: " + extra.join(", ") + ".");
+  if ("limit" in args && typeof args.limit !== "number") return toolError(id, "limit must be an integer from 1 to 200.");
+  const limit = parseChangesLimit(args.limit, 50, 200);
+  if (limit === null) return toolError(id, "limit must be an integer from 1 to 200.");
+  const output = changesResponseBody(await deps.loadChanges(), limit);
+  return rpcResult(id, {
+    content: [{ type: "text", text: JSON.stringify(output) }],
+    structuredContent: output,
+    isError: false,
+  });
+}
+
+async function changesResponse(url, deps) {
+  if (url.searchParams.getAll("limit").length > 1) {
+    return json({ schema_version: "1", error: "Specify the limit parameter only once." }, 400);
+  }
+  const raw = url.searchParams.get("limit");
+  const limit = parseChangesLimit(raw === null ? undefined : raw, 100, 1000);
+  if (limit === null) {
+    return json({ schema_version: "1", error: "Invalid limit parameter. Use an integer from 1 to 1000." }, 400);
+  }
+  const body = changesResponseBody(await deps.loadChanges(), limit);
+  return json(body, 200, { "Cache-Control": "public, max-age=300" });
+}
+
 async function callTool(id, params, deps) {
   if (typeof params.name !== "string") {
     return rpcError(id, -32602, "Invalid params: name must be a string.");
   }
   const tool = TOOLS.find((t) => t.name === params.name);
   if (!tool) return rpcError(id, -32602, "Unknown tool: " + params.name);
+  if (tool === RECENT_CHANGES_TOOL) {
+    return recentChangesTool(id, params.arguments === undefined ? {} : params.arguments, deps);
+  }
 
   const args = params.arguments === undefined ? {} : params.arguments;
   if (!isObject(args)) return toolError(id, "Arguments must be an object with an address.");
@@ -405,7 +468,7 @@ async function mcpResponse(request, deps) {
 export async function agentResponse(request, url, deps) {
   const path = url.pathname;
   const isMcp = path === "/mcp";
-  if (!isMcp && path !== "/api/v1/verdict") {
+  if (!isMcp && path !== "/api/v1/verdict" && path !== "/api/v1/changes") {
     return json({ schema_version: "1", error: "Not found." }, 404);
   }
   if (request.method === "OPTIONS") {
@@ -415,6 +478,12 @@ export async function agentResponse(request, url, deps) {
     });
   }
   if (isMcp) return mcpResponse(request, deps);
+  if (path === "/api/v1/changes") {
+    if (request.method !== "GET") {
+      return methodNotAllowed("GET, OPTIONS", { schema_version: "1", error: "Method not allowed" });
+    }
+    return changesResponse(url, deps);
+  }
   if (request.method !== "GET") {
     return methodNotAllowed("GET, OPTIONS", { schema_version: "1", error: "Method not allowed" });
   }

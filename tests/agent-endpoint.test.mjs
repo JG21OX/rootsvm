@@ -432,13 +432,15 @@ test("MCP initializes, accepts notifications, lists tools, and answers ping", as
   const list = await (await s.rpc("tools/list", {}, { "MCP-Protocol-Version": "2025-06-18" })).json();
   assert.deepEqual(
     list.result.tools.map((tool) => tool.name),
-    ["audit_program", "audit_mint", "proof_chain"]
+    ["audit_program", "audit_mint", "proof_chain", "recent_changes"]
   );
   for (const tool of list.result.tools) {
     assert.equal(tool.inputSchema.type, "object");
-    assert.deepEqual(tool.inputSchema.required, ["address"]);
-    assert.equal(tool.inputSchema.properties.address.type, "string");
-    assert.deepEqual(tool.inputSchema.properties.cluster.enum, ["mainnet", "devnet"]);
+    if (tool.name !== "recent_changes") {
+      assert.deepEqual(tool.inputSchema.required, ["address"]);
+      assert.equal(tool.inputSchema.properties.address.type, "string");
+      assert.deepEqual(tool.inputSchema.properties.cluster.enum, ["mainnet", "devnet"]);
+    }
     assert.equal(tool.annotations.readOnlyHint, true);
     assert.equal(tool.annotations.openWorldHint, true);
   }

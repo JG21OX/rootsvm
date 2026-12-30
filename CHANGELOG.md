@@ -12,6 +12,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Upgrade watch: a daily check of the Mainnet registry that records program upgrades, upgrade authority changes, closed programs, and mint, freeze, and Token-2022 extension authority changes, stored in Workers KV.
+- Registry changes page at `/changes`, JSON at `/api/v1/changes`, RSS at `/changes.xml`, and a `recent_changes` MCP tool.
 - Public `/api/v1/verdict` endpoint returning compact program and token mint audits, and a read-only MCP server at `/mcp` with `audit_program`, `audit_mint`, and `proof_chain` tools.
 - `/llms.txt` describing the verdict endpoint, MCP tools, and rate limits.
 - Five-link proof chain report (`proof_chain`) on `/api/audit` program responses and `/program/<ADDRESS>` pages, showing `model_proof`, `source_matches_model`, `compiler`, `bytecode_matches_source`, and `frozen` statuses with evidence and links.
