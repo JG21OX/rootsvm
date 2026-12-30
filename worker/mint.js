@@ -404,6 +404,18 @@ export function classifyAuthorityKey(address, controllers = null) {
   };
 }
 
+function extensionFlag(ext) {
+  if (ext.type === 4 || ext.type === 16 || ext.type === 21) return "confidential_transfer";
+  if (ext.type === 12 && ext.delegate) return "permanent_delegate";
+  if (ext.type === 6 && ext.state === 2) return "default_account_state_frozen";
+  if (ext.type === 26 && ext.paused) return "paused";
+  return null;
+}
+
+export function flaggedExtensionNames(extensions) {
+  return Array.from(new Set((extensions || []).filter((e) => extensionFlag(e) !== null).map((e) => e.name)));
+}
+
 export function assessMintPostQuantum(mint, extensions, metadata, opts = {}) {
   const controllers = opts && opts.controllers ? opts.controllers : null;
   const authorities = [];
@@ -433,7 +445,6 @@ export function assessMintPostQuantum(mint, extensions, metadata, opts = {}) {
   add("Mint authority", mint.mint_authority, "Can mint new supply.", "mint");
   add("Freeze authority", mint.freeze_authority, "Can freeze or thaw any token account of this mint.", "mint");
 
-  let confidential = false;
   let tokenMetadata = null;
   for (const ext of extensions || []) {
     switch (ext.type) {
@@ -445,7 +456,6 @@ export function assessMintPostQuantum(mint, extensions, metadata, opts = {}) {
         add("Mint close authority", ext.close_authority, "Can close the mint account when its supply is zero.", ext.name);
         break;
       case 4:
-        confidential = true;
         add("Confidential transfer authority", ext.authority, "Controls the Token-2022 confidential transfer configuration.", ext.name);
         break;
       case 10:
@@ -458,7 +468,6 @@ export function assessMintPostQuantum(mint, extensions, metadata, opts = {}) {
         add("Transfer hook authority", ext.authority, "Can change the transfer hook program.", ext.name);
         break;
       case 16:
-        confidential = true;
         add("Confidential transfer fee authority", ext.authority, "Controls the confidential transfer fee configuration.", ext.name);
         break;
       case 18:
@@ -472,7 +481,6 @@ export function assessMintPostQuantum(mint, extensions, metadata, opts = {}) {
         add("Group pointer authority", ext.authority, "Can change the token group address.", ext.name);
         break;
       case 21:
-        confidential = true;
         add("Confidential mint-burn authority", ext.authority, "Controls the Token-2022 confidential mint-burn configuration.", ext.name);
         break;
       case 22:
@@ -510,6 +518,7 @@ export function assessMintPostQuantum(mint, extensions, metadata, opts = {}) {
       }
     : null;
 
+  const confidential = (extensions || []).some((e) => extensionFlag(e) === "confidential_transfer");
   const flags = [];
   if (confidential) {
     flags.push({
@@ -521,7 +530,7 @@ export function assessMintPostQuantum(mint, extensions, metadata, opts = {}) {
         "), which uses twisted ElGamal encryption and Sigma proofs over Curve25519/Ristretto255 — elliptic-curve constructions exposed to a cryptographically relevant quantum computer.",
     });
   }
-  const permanent = (extensions || []).find((e) => e.type === 12 && e.delegate);
+  const permanent = (extensions || []).find((e) => extensionFlag(e) === "permanent_delegate");
   if (permanent) {
     flags.push({
       flag: "permanent_delegate",
@@ -529,11 +538,11 @@ export function assessMintPostQuantum(mint, extensions, metadata, opts = {}) {
       note: "A permanent delegate (" + permanent.delegate + ") can transfer or burn tokens from any holder account of this mint.",
     });
   }
-  const frozenDefault = (extensions || []).find((e) => e.type === 6 && e.state === 2);
+  const frozenDefault = (extensions || []).find((e) => extensionFlag(e) === "default_account_state_frozen");
   if (frozenDefault) {
     flags.push({ flag: "default_account_state_frozen", severity: "info", note: "New token accounts of this mint are frozen by default until thawed by the freeze authority." });
   }
-  const paused = (extensions || []).find((e) => e.type === 26 && e.paused);
+  const paused = (extensions || []).find((e) => extensionFlag(e) === "paused");
   if (paused) flags.push({ flag: "paused", severity: "warning", note: "The mint is currently paused." });
   if (mint.mint_authority) {
     flags.push({ flag: "mint_authority_active", severity: "warning", note: "The mint authority is active: new tokens can still be minted." });

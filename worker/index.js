@@ -26,6 +26,7 @@ import {
   parseTlvExtensions,
   tokenProgramName,
 } from "./mint.js";
+import { agentResponse, isAgentPath, withAgentCors } from "./agents.js";
 import {
   DEFAULT_LEAN_API_URL,
   buildProofChain,
@@ -113,8 +114,7 @@ const BPF_LOADER_V1 = "BPFLoader1111111111111111111111111111111111";
 export const LOADER_V4 = "LoaderV411111111111111111111111111111111111";
 const NATIVE_LOADER = "NativeLoader1111111111111111111111111111111";
 
-// The site calls /api/* same-origin, so API responses carry no Access-Control-Allow-Origin header
-// and browsers on other origins cannot read them.
+// The site calls /api/audit same-origin. Only /api/v1/* and /mcp send CORS headers.
 function jsonResponse(body, status = 200, cacheSeconds = 0) {
   const headers = {
     "Content-Type": "application/json; charset=utf-8",
@@ -1354,11 +1354,35 @@ async function routeRequest(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname;
 
-  if (path.startsWith("/api/")) {
+  if (path.startsWith("/api/") || path === "/mcp") {
     const info = checkRateLimit(request, env);
     if (!info.allowed) return rateLimitedResponse(info);
-    const response = await routeApiRequest(request, env, ctx, url, path);
+    const response = isAgentPath(path)
+      ? await agentResponse(request, url, {
+          isValidAddress: isValidRouteAddress,
+          parseCluster,
+          loadAudit: async (address, cluster) => {
+            const auditUrl = new URL("/api/audit", "https://" + CANONICAL_HOST);
+            auditUrl.searchParams.set("address", address);
+            auditUrl.searchParams.set("cluster", cluster);
+            const audit = await cachedAuditResponse(new Request(auditUrl), env, ctx, auditUrl);
+            return {
+              status: audit.status,
+              body: await audit.json(),
+              cache: audit.headers.get("X-RootSVM-Cache"),
+            };
+          },
+        })
+      : await routeApiRequest(request, env, ctx, url, path);
     return withRateLimitHeaders(response, info);
+  }
+
+  if (path === "/llms.txt" && (request.method === "GET" || request.method === "HEAD")) {
+    const asset = await env.ASSETS.fetch(request);
+    if (!asset.ok) return asset;
+    const headers = new Headers(asset.headers);
+    headers.set("Content-Type", "text/plain; charset=utf-8");
+    return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
   }
 
   if (/^\/(program|mint)\//.test(path)) {
@@ -1391,16 +1415,15 @@ async function routeApiRequest(request, env, ctx, url, path) {
 export default {
   async fetch(request, env, ctx) {
     const location = canonicalRedirectLocation(request.url);
-    if (location) {
-      return withSecurityHeaders(
-        new Response(null, {
+    const response = location
+      ? new Response(null, {
           status: 301,
           headers: { Location: location },
-        }),
-        request.url
-      );
-    }
-    const response = await routeRequest(request, env, ctx);
-    return withSecurityHeaders(response, request.url);
+        })
+      : await routeRequest(request, env, ctx);
+    return withSecurityHeaders(
+      withAgentCors(response, new URL(request.url).pathname),
+      request.url
+    );
   },
 };

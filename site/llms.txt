@@ -1,0 +1,35 @@
+# RootSVM
+
+> RootSVM reads Solana mainnet and devnet data for programs and token mints. It checks program upgrade authority, verified builds, sBPF syscalls, published Lean Client proofs, and token mint and freeze authorities and Token-2022 extensions.
+
+## Verdict endpoint
+
+GET https://rootsvm.com/api/v1/verdict?address=<ADDRESS>&cluster=mainnet|devnet
+
+The cluster defaults to mainnet. Example:
+
+https://rootsvm.com/api/v1/verdict?address=TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA&cluster=mainnet
+
+The JSON response has schema_version "1". Token supply is a decimal string in the token's smallest unit.
+
+## MCP server
+
+https://rootsvm.com/mcp
+
+Streamable HTTP, read-only, no authentication required.
+
+- audit_program: program verdict
+- audit_mint: token mint verdict
+- proof_chain: full proof chain and evidence for a program
+
+Each tool takes address and an optional cluster (mainnet or devnet).
+
+## Rate limits
+
+The Worker allows 30 API and MCP requests per minute per IP address in each Worker isolate, shared across these endpoints. Responses with HTTP 429 include Retry-After in seconds. Successful audits are cached for 60 seconds.
+
+## Documentation
+
+- https://github.com/JG21OX/rootsvm#api-for-agents
+
+Facts from on-chain data and public sources, not a safety rating.

@@ -128,6 +128,31 @@ Common audit options:
 | `--check-verified-build` | Check published verified-build hashes from OtterSec `solana-verify` (`https://verify.osec.io/status/<program_id>`) and attributed Lean Client receipts against the live ProgramData SHA-256 digests. |
 | `--osec-api <URL>` | OtterSec verified programs API base URL (default `https://verify.osec.io`). |
 
+## API for agents
+
+RootSVM provides a public, read-only HTTP API and MCP server for AI agents and other applications. No API key is required. `cluster` is `mainnet` (default) or `devnet`.
+
+```sh
+curl -s "https://rootsvm.com/api/v1/verdict?address=TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+```
+
+```sh
+curl -s "https://rootsvm.com/api/v1/verdict?address=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&cluster=mainnet"
+```
+
+The response is a compact JSON summary of the same audit shown on rootsvm.com. Token `supply` is a decimal string in the token's smallest unit. Successful audits are cached for 60 seconds. The Worker limits API and MCP requests to 30 per minute per IP address in each Worker isolate.
+
+To add the MCP server, choose a remote server using Streamable HTTP in your MCP client and enter `https://rootsvm.com/mcp`. No authentication is needed. Its tools are `audit_program`, `audit_mint`, and `proof_chain`. Each takes `address` and an optional `cluster`.
+
+```sh
+curl -s https://rootsvm.com/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"audit_program","arguments":{"address":"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"}}}'
+```
+
+See [llms.txt](https://rootsvm.com/llms.txt) for a summary. Facts from on-chain data and public sources, not a safety rating.
+
 ## Example manifests
 
 | Manifest | Contents |

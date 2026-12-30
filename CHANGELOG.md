@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Public `/api/v1/verdict` endpoint returning compact program and token mint audits, and a read-only MCP server at `/mcp` with `audit_program`, `audit_mint`, and `proof_chain` tools.
+- `/llms.txt` describing the verdict endpoint, MCP tools, and rate limits.
 - Five-link proof chain report (`proof_chain`) on `/api/audit` program responses and `/program/<ADDRESS>` pages, showing `model_proof`, `source_matches_model`, `compiler`, `bytecode_matches_source`, and `frozen` statuses with evidence and links.
 - Server-side Lean Client proof lookup (`/api/bounties` and `/api/programs/<ADDRESS>` directory proofs) with 15-minute caching and graceful fallback when Lean's API is unavailable.
 
