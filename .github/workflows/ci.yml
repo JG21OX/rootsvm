@@ -62,7 +62,8 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Install Solana platform tools
         run: |
-          sh -c "$(curl -sSfL https://release.anza.xyz/v4.3.1/install)"
+          curl -sSfL https://release.anza.xyz/v4.4.2/install -o agave-install.sh
+          sh agave-install.sh
           echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
       - run: cargo build-sbf --manifest-path programs/rootsvm-registry/Cargo.toml --features bpf-entrypoint
       - run: cargo clippy -p rootsvm-registry --all-targets -- -D warnings
