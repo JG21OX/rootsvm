@@ -261,6 +261,105 @@ export function sbpfVersionFromFlags(flags) {
   return "unknown(0x" + (flags >>> 0).toString(16) + ")";
 }
 
+// Checks an sBPF v3 ELF against the strict header rules of the runtime loader
+// (SIMD-0189; solana-sbpf 0.32 load_with_strict_parser), matching
+// strict_v3_issues in crates/rootsvm-audit/src/elf.rs. Only the first one or two
+// program headers are checked; later headers, such as the PT_NULL header the
+// Rust linker adds, are ignored, as the loader ignores them.
+function strictV3Issues(bytes, view) {
+  const EHDR_SIZE = 64;
+  const PHDR_SIZE = 56;
+  const INSN_SIZE = 8;
+  const REGION_SIZE = 0x100000000;
+  const TEXT_VADDR = 0x100000000;
+  const hex = (n) => "0x" + n.toString(16);
+
+  const issues = [];
+  const e_phoff = readU64(view, 32);
+  const e_ehsize = readU16(view, 52);
+  const e_phentsize = readU16(view, 54);
+  const e_phnum = readU16(view, 56);
+  const tableEnd = EHDR_SIZE + PHDR_SIZE * e_phnum;
+
+  let identOk = bytes[6] === 1 && bytes[7] === 0 && bytes[8] === 0;
+  for (let i = 9; i < 16; i++) identOk = identOk && bytes[i] === 0;
+  if (!identOk) {
+    issues.push("e_ident version, OS ABI, ABI version, or padding is non-zero (strict sBPF v3 requires 1, 0, 0, and zero padding)");
+  }
+  const machine = readU16(view, 18);
+  if (machine !== EM_BPF) {
+    issues.push(`e_machine is ${machine} (strict sBPF v3 requires EM_BPF 247)`);
+  }
+  const e_version = readU32(view, 20);
+  if (e_version !== 1) {
+    issues.push(`e_version is ${e_version} (strict sBPF v3 requires EV_CURRENT 1)`);
+  }
+  if (e_phoff !== EHDR_SIZE || e_ehsize !== EHDR_SIZE || e_phentsize !== PHDR_SIZE || e_phnum === 0 || tableEnd > bytes.length) {
+    issues.push("invalid program header table (strict sBPF v3 requires e_phoff=64, e_ehsize=64, e_phentsize=56, e_phnum>=1, and the table inside the file)");
+    return issues;
+  }
+
+  const phdr = (i) => {
+    const base = EHDR_SIZE + i * PHDR_SIZE;
+    return {
+      p_type: readU32(view, base),
+      p_flags: readU32(view, base + 4),
+      p_offset: readU64(view, base + 8),
+      p_vaddr: readU64(view, base + 16),
+      p_paddr: readU64(view, base + 24),
+      p_filesz: readU64(view, base + 32),
+      p_memsz: readU64(view, base + 40),
+    };
+  };
+
+  // PHDR[0] is the optional PF_R .rodata segment; otherwise it is .text.
+  const first = phdr(0);
+  const checked = [];
+  let textIndex = 0;
+  if (first.p_flags === 4) {
+    if (e_phnum < 2) {
+      issues.push("PHDR[0] is PF_R but there is no second program header for .text (strict sBPF v3)");
+      return issues;
+    }
+    checked.push([0, first, 4, 0, ".rodata"]);
+    textIndex = 1;
+  }
+  const text = phdr(textIndex);
+  checked.push([textIndex, text, 1, TEXT_VADDR, ".text"]);
+
+  let expectedOffset = tableEnd;
+  let headersOk = true;
+  for (const [idx, ph, flags, vaddr, name] of checked) {
+    const bad = [];
+    if (ph.p_type !== 1) bad.push(`p_type ${ph.p_type} (expected PT_LOAD)`);
+    if (ph.p_flags !== flags) bad.push(`p_flags 0x${ph.p_flags.toString(16)} (expected ${flags} for ${name})`);
+    if (ph.p_offset !== expectedOffset) bad.push(`p_offset ${ph.p_offset} (expected contiguous offset ${expectedOffset})`);
+    if (ph.p_offset >= bytes.length || ph.p_offset % INSN_SIZE !== 0) bad.push(`p_offset ${ph.p_offset} is outside the file or not 8-byte aligned`);
+    if (ph.p_vaddr !== vaddr) bad.push(`p_vaddr ${hex(ph.p_vaddr)} (expected ${hex(vaddr)})`);
+    if (ph.p_paddr !== vaddr) bad.push(`p_paddr ${hex(ph.p_paddr)} (expected ${hex(vaddr)})`);
+    if (ph.p_filesz !== ph.p_memsz) bad.push(`p_filesz ${ph.p_filesz} differs from p_memsz ${ph.p_memsz}`);
+    if (ph.p_filesz > Math.max(0, bytes.length - ph.p_offset)) bad.push(`p_filesz ${ph.p_filesz} extends past the end of the file`);
+    if (ph.p_filesz % INSN_SIZE !== 0) bad.push(`p_filesz ${ph.p_filesz} is not 8-byte aligned`);
+    if (ph.p_memsz >= REGION_SIZE) bad.push(`p_memsz ${ph.p_memsz} does not fit in 32 bits`);
+    if (bad.length > 0) {
+      headersOk = false;
+      issues.push(`PHDR[${idx}] ${name}: ${bad.join(", ")}`);
+    }
+    expectedOffset = ph.p_offset + ph.p_filesz;
+  }
+
+  // The loader checks e_entry only after the program headers pass.
+  if (headersOk) {
+    const entry = readU64(view, 24);
+    const textEnd = text.p_vaddr + text.p_memsz;
+    const lastByte = entry + INSN_SIZE - 1;
+    if (entry % INSN_SIZE !== 0 || lastByte < text.p_vaddr || lastByte >= textEnd) {
+      issues.push(`e_entry is ${hex(entry)} (strict sBPF v3 requires an 8-byte aligned address inside the .text segment ${hex(text.p_vaddr)}..${hex(textEnd)})`);
+    }
+  }
+  return issues;
+}
+
 export async function analyzeElf(inputBytes, source = "binary.so") {
   const bytes = inputBytes instanceof Uint8Array ? inputBytes : new Uint8Array(inputBytes);
   if (bytes.length < 64) {
@@ -299,69 +398,21 @@ export async function analyzeElf(inputBytes, source = "binary.so") {
   const sbpf_version = sbpfVersionFromFlags(e_flags);
   let maxExtent = Math.min(e_ehsize, bytes.length);
 
-  const rawPhdrs = [];
   if (e_phnum > 0 && e_phentsize >= 56) {
     const phTableEnd = e_phoff + e_phnum * e_phentsize;
     if (phTableEnd <= bytes.length) {
       maxExtent = Math.max(maxExtent, phTableEnd);
       for (let i = 0; i < e_phnum; i++) {
         const base = e_phoff + i * e_phentsize;
-        const p_type = readU32(view, base);
-        const p_flags = readU32(view, base + 4);
         const p_offset = readU64(view, base + 8);
-        const p_vaddr = readU64(view, base + 16);
         const p_filesz = readU64(view, base + 32);
-        rawPhdrs.push({ p_type, p_flags, p_offset, p_vaddr, p_filesz });
         const end = p_offset + p_filesz;
         if (end <= bytes.length) maxExtent = Math.max(maxExtent, end);
       }
     }
   }
 
-  const strict_v3_issues = [];
-  if (sbpf_version === "v3") {
-    const SBPF_V3_TEXT_VADDR = 0x100000000;
-    if (machine !== EM_BPF) {
-      strict_v3_issues.push(`e_machine is ${machine} (strict sBPF v3 requires EM_BPF 247)`);
-    }
-    if (entry_point < SBPF_V3_TEXT_VADDR) {
-      strict_v3_issues.push(`e_entry is 0x${entry_point.toString(16)} (strict sBPF v3 requires >= 0x100000000)`);
-    }
-    if (e_phoff !== 64 || e_phentsize !== 56 || rawPhdrs.length === 0) {
-      strict_v3_issues.push("missing or non-strict program header table (expected e_phoff=64, e_phentsize=56, e_phnum>=1)");
-    } else {
-      let expectedOff = 64 + e_phnum * 56;
-      let sawTextX = false;
-      for (let idx = 0; idx < rawPhdrs.length; idx++) {
-        const ph = rawPhdrs[idx];
-        if (ph.p_type !== 1) {
-          strict_v3_issues.push(`PHDR[${idx}] has p_type=${ph.p_type} (strict sBPF v3 expects PT_LOAD)`);
-          continue;
-        }
-        if ((ph.p_flags & 5) === 5) {
-          strict_v3_issues.push(`PHDR[${idx}] combines PF_R and PF_X (strict sBPF v3 requires separate PF_R .rodata and PF_X .text segments)`);
-        } else if (ph.p_flags === 1) {
-          if (ph.p_vaddr === SBPF_V3_TEXT_VADDR) {
-            sawTextX = true;
-          } else {
-            strict_v3_issues.push(`PHDR[${idx}] PF_X segment vaddr is 0x${ph.p_vaddr.toString(16)} (expected 0x100000000)`);
-          }
-        } else if (ph.p_flags === 4 && ph.p_vaddr !== 0) {
-          strict_v3_issues.push(`PHDR[${idx}] PF_R .rodata segment vaddr is 0x${ph.p_vaddr.toString(16)} (expected 0x0)`);
-        }
-        if (ph.p_offset !== expectedOff) {
-          strict_v3_issues.push(`PHDR[${idx}] p_offset is ${ph.p_offset} (expected contiguous offset ${expectedOff})`);
-        }
-        if (ph.p_filesz % 8 !== 0) {
-          strict_v3_issues.push(`PHDR[${idx}] p_filesz ${ph.p_filesz} is not 8-byte aligned`);
-        }
-        expectedOff = ph.p_offset + ph.p_filesz;
-      }
-      if (!sawTextX) {
-        strict_v3_issues.push("missing PF_X .text PT_LOAD segment at vaddr 0x100000000");
-      }
-    }
-  }
+  const strict_v3_issues = sbpf_version === "v3" ? strictV3Issues(bytes, view) : [];
 
   const rawSections = [];
   if (e_shnum > 0 && e_shentsize >= 64) {

@@ -5,6 +5,7 @@ members = [
     "crates/rootsvm-lang",
     "crates/rootsvm-wasm",
     "crates/rootsvm-cli",
+    "programs/rootsvm-registry",
 ]
 
 [workspace.package]
@@ -33,3 +34,6 @@ ureq = { version = "2.12", default-features = false, features = ["tls", "json"] 
 [profile.release]
 lto = "thin"
 strip = true
+
+[workspace.metadata.cli]
+solana = "4.4.2"

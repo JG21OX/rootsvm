@@ -8,10 +8,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Strict sBPF v3 header check now matches the runtime loader (SIMD-0189). Trailing program headers, such as the `PT_NULL` header added by the Rust linker, are ignored, so Rust v3 programs are no longer reported as non-strict. The check also covers the header fields the loader validates and RootSVM previously skipped: `e_ident`, `e_version`, `e_ehsize`, `p_paddr`, `p_filesz` equal to `p_memsz`, segment bounds, and `e_entry` alignment and position inside `.text`. The same rules apply in the browser and Worker parser (`site/sbpf.js`).
 - Token-2022 extension 21 is TokenGroup; ConfidentialMintBurn is 24. Mints with a TokenGroup extension are no longer flagged for confidential transfers.
 
 ### Added
 
+- Attestation registry program (`programs/rootsvm-registry`), written with Pinocchio: `Commit` records a program's bytecode hash commitment, `Attest` records a verifier's check against a commitment, and `RevokeAttestation` marks an attestation revoked. Records cannot be closed. Not deployed; the program id is a placeholder.
+- Lean 4 model of the registry instructions and proofs of its invariants in `proofs/registry`.
+- `security.txt` embedded in the registry program, and a pinned Solana 4.4.2 version (`[workspace.metadata.cli]`) for `solana-verify` builds.
 - Upgrade watch: a daily check of the Mainnet registry that records program upgrades, upgrade authority changes, closed programs, and mint, freeze, and Token-2022 extension authority changes, stored in Workers KV.
 - Registry changes page at `/changes`, JSON at `/api/v1/changes`, RSS at `/changes.xml`, and a `recent_changes` MCP tool.
 - Public `/api/v1/verdict` endpoint returning compact program and token mint audits, and a read-only MCP server at `/mcp` with `audit_program`, `audit_mint`, and `proof_chain` tools.

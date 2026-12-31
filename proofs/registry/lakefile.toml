@@ -1,0 +1,5 @@
+name = "rootsvm_registry"
+defaultTargets = ["RootsvmRegistry"]
+
+[[lean_lib]]
+name = "RootsvmRegistry"

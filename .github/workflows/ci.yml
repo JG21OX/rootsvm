@@ -50,3 +50,32 @@ jobs:
           cargo run --quiet -p rootsvm-cli -- compile examples/pq_vault_v1.rsvm --out-dir /tmp/rsvm-ci-lean
           lean /tmp/rsvm-ci-lean/vault_v1.lean
           lean /tmp/rsvm-ci-lean/pq_vault_v1.lean
+
+  registry:
+    name: Registry program build & tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Solana platform tools
+        run: |
+          sh -c "$(curl -sSfL https://release.anza.xyz/v4.3.1/install)"
+          echo "$HOME/.local/share/solana/install/active_release/bin" >> "$GITHUB_PATH"
+      - run: cargo build-sbf --manifest-path programs/rootsvm-registry/Cargo.toml --features bpf-entrypoint
+      - run: cargo clippy -p rootsvm-registry --all-targets -- -D warnings
+      - run: cargo test -p rootsvm-registry --features program-tests --locked
+
+  registry-lean:
+    name: Registry Lean model
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean via elan
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: lake build
+        working-directory: proofs/registry

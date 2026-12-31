@@ -360,14 +360,6 @@ pub fn analyze_elf(
     let mut max_extent: usize = usize::from(e_ehsize).min(bytes.len());
 
     // Program headers
-    struct RawPhdr {
-        p_type: u32,
-        p_flags: u32,
-        p_offset: u64,
-        p_vaddr: u64,
-        p_filesz: u64,
-    }
-    let mut raw_phdrs = Vec::new();
     if e_phnum > 0 && e_phentsize >= 56 {
         let ph_table_end = usize::try_from(e_phoff)
             .ok()
@@ -377,18 +369,8 @@ pub fn analyze_elf(
             max_extent = max_extent.max(ph_table_end);
             for i in 0..usize::from(e_phnum) {
                 let base = usize::try_from(e_phoff).unwrap() + i * usize::from(e_phentsize);
-                let p_type = read_u32(bytes, base)?;
-                let p_flags = read_u32(bytes, base + 4)?;
                 let p_offset = read_u64(bytes, base + 8)?;
-                let p_vaddr = read_u64(bytes, base + 16)?;
                 let p_filesz = read_u64(bytes, base + 32)?;
-                raw_phdrs.push(RawPhdr {
-                    p_type,
-                    p_flags,
-                    p_offset,
-                    p_vaddr,
-                    p_filesz,
-                });
                 if let (Ok(off), Ok(sz)) = (usize::try_from(p_offset), usize::try_from(p_filesz)) {
                     if let Some(end) = off.checked_add(sz) {
                         if end <= bytes.len() {
@@ -400,73 +382,179 @@ pub fn analyze_elf(
         }
     }
 
-    let mut strict_v3_issues = Vec::new();
-    if sbpf_version == SbpfVersion::V3 {
+    /// Checks an sBPF v3 ELF against the strict header rules of the runtime loader
+    /// (SIMD-0189; `solana-sbpf` 0.32 `load_with_strict_parser`). Only the first one
+    /// or two program headers are checked; later headers, such as the `PT_NULL`
+    /// header the Rust linker adds, are ignored, as the loader ignores them.
+    fn strict_v3_issues(bytes: &[u8]) -> Result<Vec<String>, ElfError> {
+        const EHDR_SIZE: usize = 64;
+        const PHDR_SIZE: usize = 56;
+        const INSN_SIZE: u64 = 8;
+        const REGION_SIZE: u64 = 1 << 32;
+
+        let mut issues = Vec::new();
+        let e_phoff = read_u64(bytes, 32)?;
+        let e_ehsize = read_u16(bytes, 52)?;
+        let e_phentsize = read_u16(bytes, 54)?;
+        let e_phnum = usize::from(read_u16(bytes, 56)?);
+        let table_end = EHDR_SIZE + PHDR_SIZE * e_phnum;
+
+        let ident_ok = bytes[6] == 1 // ei_version
+        && bytes[7] == 0 // ei_osabi
+        && bytes[8] == 0 // ei_abiversion
+        && bytes[9..16].iter().all(|&b| b == 0);
+        if !ident_ok {
+            issues.push(
+            "e_ident version, OS ABI, ABI version, or padding is non-zero (strict sBPF v3 requires 1, 0, 0, and zero padding)".into(),
+        );
+        }
+        let machine = read_u16(bytes, 18)?;
         if machine != EM_BPF {
-            strict_v3_issues.push(format!(
+            issues.push(format!(
                 "e_machine is {machine} (strict sBPF v3 requires EM_BPF 247)"
             ));
         }
-        if entry_point < SBPF_V3_TEXT_VADDR {
-            strict_v3_issues.push(format!(
-                "e_entry is 0x{entry_point:x} (strict sBPF v3 requires >= 0x{SBPF_V3_TEXT_VADDR:x})"
+        let e_version = read_u32(bytes, 20)?;
+        if e_version != 1 {
+            issues.push(format!(
+                "e_version is {e_version} (strict sBPF v3 requires EV_CURRENT 1)"
             ));
         }
-        if e_phoff != 64 || e_phentsize != 56 || raw_phdrs.is_empty() {
-            strict_v3_issues.push(
-                "missing or non-strict program header table (expected e_phoff=64, e_phentsize=56, e_phnum>=1)".into(),
+        if e_phoff != EHDR_SIZE as u64
+            || e_ehsize != EHDR_SIZE as u16
+            || e_phentsize != PHDR_SIZE as u16
+            || e_phnum == 0
+            || table_end > bytes.len()
+        {
+            issues.push(
+            "invalid program header table (strict sBPF v3 requires e_phoff=64, e_ehsize=64, e_phentsize=56, e_phnum>=1, and the table inside the file)".into(),
+        );
+            return Ok(issues);
+        }
+
+        struct Phdr {
+            p_type: u32,
+            p_flags: u32,
+            p_offset: u64,
+            p_vaddr: u64,
+            p_paddr: u64,
+            p_filesz: u64,
+            p_memsz: u64,
+        }
+        let phdr = |i: usize| -> Result<Phdr, ElfError> {
+            let base = EHDR_SIZE + i * PHDR_SIZE;
+            Ok(Phdr {
+                p_type: read_u32(bytes, base)?,
+                p_flags: read_u32(bytes, base + 4)?,
+                p_offset: read_u64(bytes, base + 8)?,
+                p_vaddr: read_u64(bytes, base + 16)?,
+                p_paddr: read_u64(bytes, base + 24)?,
+                p_filesz: read_u64(bytes, base + 32)?,
+                p_memsz: read_u64(bytes, base + 40)?,
+            })
+        };
+
+        // PHDR[0] is the optional PF_R .rodata segment; otherwise it is .text.
+        let first = phdr(0)?;
+        let (rodata, text_index) = if first.p_flags == PF_R {
+            if e_phnum < 2 {
+                issues.push(
+                "PHDR[0] is PF_R but there is no second program header for .text (strict sBPF v3)".into(),
             );
-        } else {
-            let mut expected_off = 64u64 + u64::from(e_phnum) * 56u64;
-            let mut saw_text_x = false;
-            for (idx, ph) in raw_phdrs.iter().enumerate() {
-                if ph.p_type != PT_LOAD {
-                    strict_v3_issues.push(format!(
-                        "PHDR[{idx}] has p_type={} (strict sBPF v3 expects PT_LOAD)",
-                        ph.p_type
-                    ));
-                    continue;
-                }
-                if (ph.p_flags & (PF_R | PF_X)) == (PF_R | PF_X) {
-                    strict_v3_issues.push(format!(
-                        "PHDR[{idx}] combines PF_R and PF_X (strict sBPF v3 requires separate PF_R .rodata and PF_X .text segments)"
-                    ));
-                } else if ph.p_flags == PF_X {
-                    if ph.p_vaddr == SBPF_V3_TEXT_VADDR {
-                        saw_text_x = true;
-                    } else {
-                        strict_v3_issues.push(format!(
-                            "PHDR[{idx}] PF_X segment vaddr is 0x{:x} (expected 0x{SBPF_V3_TEXT_VADDR:x})",
-                            ph.p_vaddr
-                        ));
-                    }
-                } else if ph.p_flags == PF_R && ph.p_vaddr != 0 {
-                    strict_v3_issues.push(format!(
-                        "PHDR[{idx}] PF_R .rodata segment vaddr is 0x{:x} (expected 0x0)",
-                        ph.p_vaddr
-                    ));
-                }
-                if ph.p_offset != expected_off {
-                    strict_v3_issues.push(format!(
-                        "PHDR[{idx}] p_offset is {} (expected contiguous offset {expected_off})",
-                        ph.p_offset
-                    ));
-                }
-                if ph.p_filesz % 8 != 0 {
-                    strict_v3_issues.push(format!(
-                        "PHDR[{idx}] p_filesz {} is not 8-byte aligned",
-                        ph.p_filesz
-                    ));
-                }
-                expected_off = ph.p_offset.saturating_add(ph.p_filesz);
+                return Ok(issues);
             }
-            if !saw_text_x {
-                strict_v3_issues.push(format!(
-                    "missing PF_X .text PT_LOAD segment at vaddr 0x{SBPF_V3_TEXT_VADDR:x}"
+            (Some(first), 1)
+        } else {
+            (None, 0)
+        };
+        let text = phdr(text_index)?;
+
+        let mut expected_offset = table_end as u64;
+        let mut headers_ok = true;
+        let checked = rodata
+            .iter()
+            .map(|ph| (0, ph, PF_R, 0, ".rodata"))
+            .chain(std::iter::once((
+                text_index,
+                &text,
+                PF_X,
+                SBPF_V3_TEXT_VADDR,
+                ".text",
+            )));
+        for (idx, ph, flags, vaddr, name) in checked {
+            let mut bad = Vec::new();
+            if ph.p_type != PT_LOAD {
+                bad.push(format!("p_type {} (expected PT_LOAD)", ph.p_type));
+            }
+            if ph.p_flags != flags {
+                bad.push(format!(
+                    "p_flags 0x{:x} (expected {flags} for {name})",
+                    ph.p_flags
                 ));
             }
+            if ph.p_offset != expected_offset {
+                bad.push(format!(
+                    "p_offset {} (expected contiguous offset {expected_offset})",
+                    ph.p_offset
+                ));
+            }
+            if ph.p_offset >= bytes.len() as u64 || ph.p_offset % INSN_SIZE != 0 {
+                bad.push(format!(
+                    "p_offset {} is outside the file or not 8-byte aligned",
+                    ph.p_offset
+                ));
+            }
+            if ph.p_vaddr != vaddr {
+                bad.push(format!("p_vaddr 0x{:x} (expected 0x{vaddr:x})", ph.p_vaddr));
+            }
+            if ph.p_paddr != vaddr {
+                bad.push(format!("p_paddr 0x{:x} (expected 0x{vaddr:x})", ph.p_paddr));
+            }
+            if ph.p_filesz != ph.p_memsz {
+                bad.push(format!(
+                    "p_filesz {} differs from p_memsz {}",
+                    ph.p_filesz, ph.p_memsz
+                ));
+            }
+            if ph.p_filesz > (bytes.len() as u64).saturating_sub(ph.p_offset) {
+                bad.push(format!(
+                    "p_filesz {} extends past the end of the file",
+                    ph.p_filesz
+                ));
+            }
+            if ph.p_filesz % INSN_SIZE != 0 {
+                bad.push(format!("p_filesz {} is not 8-byte aligned", ph.p_filesz));
+            }
+            if ph.p_memsz >= REGION_SIZE {
+                bad.push(format!("p_memsz {} does not fit in 32 bits", ph.p_memsz));
+            }
+            if !bad.is_empty() {
+                headers_ok = false;
+                issues.push(format!("PHDR[{idx}] {name}: {}", bad.join(", ")));
+            }
+            expected_offset = ph.p_offset.saturating_add(ph.p_filesz);
         }
+
+        // The loader checks e_entry only after the program headers pass.
+        if headers_ok {
+            let entry = read_u64(bytes, 24)?;
+            let text_end = text.p_vaddr.saturating_add(text.p_memsz);
+            let last_byte = entry.saturating_add(INSN_SIZE - 1);
+            if entry % INSN_SIZE != 0 || last_byte < text.p_vaddr || last_byte >= text_end {
+                issues.push(format!(
+                "e_entry is 0x{entry:x} (strict sBPF v3 requires an 8-byte aligned address inside the .text segment 0x{:x}..0x{text_end:x})",
+                text.p_vaddr
+            ));
+            }
+        }
+        Ok(issues)
     }
+
+    let strict_v3_issues = if sbpf_version == SbpfVersion::V3 {
+        strict_v3_issues(bytes)?
+    } else {
+        Vec::new()
+    };
 
     // Section headers
     let mut raw_sections = Vec::new();
