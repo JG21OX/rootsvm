@@ -2,7 +2,7 @@
 
 `rootsvm-registry` is a Solana program that records bytecode hash commitments for programs deployed with the BPF Upgradeable Loader, and attestations that verifiers write against those commitments.
 
-**Status: not deployed.** The program id in `src/lib.rs` is a placeholder, the SHA-256 of the ASCII string `rootsvm-registry placeholder program id`. No keypair exists for it. Replace it with the real program id before any deployment.
+**Status: not deployed.** The program id is `9XLf4jK2gBKZSPxvNdUwQedU4WRvfJSBkPNnGwnX1XUV`.
 
 ## What it records
 

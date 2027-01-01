@@ -23,12 +23,10 @@ mod entrypoint {
     pinocchio::nostd_panic_handler!();
 }
 
-/// Placeholder program id, the SHA-256 of the ASCII string
-/// "rootsvm-registry placeholder program id". No keypair exists for it.
-/// Replace it with the real program id before deploying.
+/// Registry program id, `9XLf4jK2gBKZSPxvNdUwQedU4WRvfJSBkPNnGwnX1XUV`.
 pub const ID: Address = Address::new_from_array([
-    187, 13, 24, 130, 211, 169, 247, 138, 153, 170, 40, 136, 179, 20, 166, 217, 23, 165, 173, 237,
-    91, 158, 21, 154, 78, 38, 228, 165, 103, 119, 117, 177,
+    126, 163, 37, 37, 253, 82, 207, 42, 241, 201, 164, 200, 60, 103, 20, 98, 122, 68, 240, 81, 8,
+    177, 124, 144, 215, 134, 131, 84, 55, 169, 243, 114,
 ]);
 
 /// BPF Upgradeable Loader, `BPFLoaderUpgradeab1e11111111111111111111111`.
