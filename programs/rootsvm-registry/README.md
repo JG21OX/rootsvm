@@ -11,6 +11,8 @@
 
 Anyone can write an attestation. An attestation records what one verifier checked; it is not a safety rating. Records cannot be closed.
 
+A commitment is written once and keeps the deploy slot from when it was first committed. If a program is upgraded and later returns to earlier bytecode, a new commitment for that hash cannot be written, because the earlier one still exists and still accepts attestations. To check the current deployment, compare the stored hash with the hash of the target's current ProgramData.
+
 ## Instructions
 
 | Tag | Instruction | Accounts |
@@ -57,7 +59,7 @@ RootSVM 0.1.1 and earlier reported this program, and other Rust sBPF v3 programs
 
 ## Verified build
 
-**Status: deployed on Solana devnet.** The program is not on mainnet.
+The devnet deployment matches the `solana-verify` build of this source. Remote verification is not set up yet; it will run after a mainnet deployment.
 
 The program embeds a `security.txt` with the project contacts and a link to the repository [security policy](../../SECURITY.md). `source_revision` and `source_release` are not set, because a commit hash cannot be embedded in the build it identifies.
 
