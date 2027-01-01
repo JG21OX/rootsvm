@@ -298,7 +298,7 @@ fn commit_by_upgrade_authority() {
     assert_eq!(record.committer, target.authority.pubkey());
     assert_eq!(record.deploy_slot, 777);
     assert_eq!(record.commit_slot, 5_000);
-    assert_eq!(record.bytecode_len, 51);
+    assert_eq!(record.programdata_len, 51);
     assert_eq!(record.flags, 0);
     assert_eq!(record.hash_kind, 0);
     assert_eq!(record.bump, commitment_address(&target.program, &HASH).1);

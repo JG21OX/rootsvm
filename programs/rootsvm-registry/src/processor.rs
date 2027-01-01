@@ -123,13 +123,13 @@ pub fn commit(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) -
     if !programdata.owned_by(&LOADER_ID) {
         return Err(RegistryError::InvalidTarget.into());
     }
-    let (deploy_slot, committer, flags, bytecode_len) = {
+    let (deploy_slot, committer, flags, programdata_len) = {
         let data = programdata.try_borrow()?;
         if data.len() < PROGRAMDATA_HEADER_LEN || loader_state(&data) != LOADER_PROGRAMDATA_STATE {
             return Err(RegistryError::InvalidTarget.into());
         }
         let header = decode_programdata_header(&data).ok_or(RegistryError::InvalidTarget)?;
-        let bytecode_len =
+        let programdata_len =
             u32::try_from(data.len()).map_err(|_| ProgramError::InvalidAccountData)?;
         let (committer, flags) = match header.upgrade_authority {
             UpgradeAuthority::Upgradeable(upgrade_authority) => {
@@ -140,7 +140,7 @@ pub fn commit(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) -
             }
             UpgradeAuthority::Frozen => (*payer.address(), FLAG_TARGET_FROZEN),
         };
-        (header.deploy_slot, committer, flags, bytecode_len)
+        (header.deploy_slot, committer, flags, programdata_len)
     };
 
     let bump = expect_canonical_pda(
@@ -176,7 +176,7 @@ pub fn commit(program_id: &Address, accounts: &mut [AccountView], data: &[u8]) -
         committer,
         deploy_slot,
         commit_slot: Clock::get()?.slot,
-        bytecode_len,
+        programdata_len,
     };
     record.pack(&mut commitment.try_borrow_mut()?);
     Ok(())

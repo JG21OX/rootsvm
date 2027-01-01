@@ -201,7 +201,7 @@ See [llms.txt](https://rootsvm.com/llms.txt) for a summary. Facts from on-chain 
 | `crates/rootsvm-wasm` | WebAssembly bindings for `rootsvm-lang` powering `.rsvm` compilation in the browser Playground. |
 | `site/sbpf.js` | Pure-JS sBPF ELF64 and post-quantum analyzer shared by the Cloudflare Worker and browser ELF Inspector for zero-WASM cold-start latency alongside `crates/rootsvm-audit`. |
 | `crates/rootsvm-cli` | The `rootsvm` binary. |
-| `programs/rootsvm-registry` | Solana program that records bytecode hash commitments and verifier attestations. Not deployed. See its [README](programs/rootsvm-registry/README.md). |
+| `programs/rootsvm-registry` | Solana program that records bytecode hash commitments and verifier attestations. Deployed on Solana devnet at `9XLf4jK2gBKZSPxvNdUwQedU4WRvfJSBkPNnGwnX1XUV`; not on mainnet. See its [README](programs/rootsvm-registry/README.md). |
 | `proofs/registry` | Lean 4 model of the registry program instructions, with proofs of its invariants. |
 
 ## Tests

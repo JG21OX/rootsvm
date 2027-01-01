@@ -2,11 +2,11 @@
 
 `rootsvm-registry` is a Solana program that records bytecode hash commitments for programs deployed with the BPF Upgradeable Loader, and attestations that verifiers write against those commitments.
 
-**Status: not deployed.** The program id is `9XLf4jK2gBKZSPxvNdUwQedU4WRvfJSBkPNnGwnX1XUV`.
+**Status: deployed on Solana devnet.** The program id is `9XLf4jK2gBKZSPxvNdUwQedU4WRvfJSBkPNnGwnX1XUV`. The program is not on mainnet.
 
 ## What it records
 
-- **Commitment** (164 bytes), at the PDA `["commitment", target_program, bytecode_hash]`. One commitment exists per target program and hash. It stores the target program, its ProgramData address, the supplied hash and hash kind, the committer, the ProgramData deploy slot, the commit slot, and the ProgramData account length. The program does not hash ProgramData; readers recompute the hash and compare.
+- **Commitment** (164 bytes), at the PDA `["commitment", target_program, bytecode_hash]`. One commitment exists per target program and hash. It stores the target program, its ProgramData address, the supplied hash and hash kind, the committer, the ProgramData deploy slot, the commit slot, and `programdata_len` (the ProgramData account's data length, including the 45-byte header). The program does not hash ProgramData; readers recompute the hash and compare.
 - **Attestation** (232 bytes), at the PDA `["attestation", commitment, verifier, [link_kind], [nonce]]`. It stores the commitment, the verifier, the proof chain link, the status, an evidence hash, an evidence URI of up to 96 bytes, and the attested and revoked slots.
 
 Anyone can write an attestation. An attestation records what one verifier checked; it is not a safety rating. Records cannot be closed.
@@ -57,7 +57,7 @@ RootSVM 0.1.1 and earlier reported this program, and other Rust sBPF v3 programs
 
 ## Verified build
 
-**Status: not deployed yet.** The program has not been deployed or verified.
+**Status: deployed on Solana devnet.** The program is not on mainnet.
 
 The program embeds a `security.txt` with the project contacts and a link to the repository [security policy](../../SECURITY.md). `source_revision` and `source_release` are not set, because a commit hash cannot be embedded in the build it identifies.
 

@@ -26,7 +26,7 @@ This policy covers:
 - [rootsvm.com](https://rootsvm.com)
 - The Worker API, including `/api/audit`
 - The Rust crates `rootsvm-audit`, `rootsvm-lang`, `rootsvm-wasm`, and `rootsvm-cli`
-- The registry program in `programs/rootsvm-registry` (not deployed)
+- The registry program in `programs/rootsvm-registry` (deployed on Solana devnet at `9XLf4jK2gBKZSPxvNdUwQedU4WRvfJSBkPNnGwnX1XUV`; not on mainnet)
 
 RootSVM is read-only and non-custodial. It does not connect to wallets and does not issue a token. It never signs or sends transactions.
 

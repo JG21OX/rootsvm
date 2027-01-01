@@ -13,7 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Attestation registry program (`programs/rootsvm-registry`), written with Pinocchio: `Commit` records a program's bytecode hash commitment, `Attest` records a verifier's check against a commitment, and `RevokeAttestation` marks an attestation revoked. Records cannot be closed. The program id is `9XLf4jK2gBKZSPxvNdUwQedU4WRvfJSBkPNnGwnX1XUV`; the program is not deployed.
+- Attestation registry program (`programs/rootsvm-registry`), written with Pinocchio: `Commit` records a program's bytecode hash commitment, `Attest` records a verifier's check against a commitment, and `RevokeAttestation` marks an attestation revoked. Records cannot be closed. The program is deployed on Solana devnet at `9XLf4jK2gBKZSPxvNdUwQedU4WRvfJSBkPNnGwnX1XUV` and is not on mainnet.
 - Lean 4 model of the registry instructions and proofs of its invariants in `proofs/registry`.
 - `security.txt` embedded in the registry program, and a pinned Solana 4.4.2 version (`[workspace.metadata.cli]`) for `solana-verify` builds.
 - Upgrade watch: a daily check of the Mainnet registry that records program upgrades, upgrade authority changes, closed programs, and mint, freeze, and Token-2022 extension authority changes, stored in Workers KV.

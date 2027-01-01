@@ -31,7 +31,8 @@ structure Target where
   program : ProgramId
   programdata : Nat
   deploySlot : Nat
-  bytecodeLen : Nat
+  /-- ProgramData account's data length in bytes, including the 45-byte header. -/
+  programdataLen : Nat
   authority : Authority
   deriving DecidableEq, Repr
 
@@ -44,7 +45,8 @@ structure Commitment where
   frozen : Bool
   deploySlot : Nat
   commitSlot : Nat
-  bytecodeLen : Nat
+  /-- ProgramData account's data length in bytes, including the 45-byte header. -/
+  programdataLen : Nat
   deriving DecidableEq, Repr
 
 structure Attestation where
@@ -185,13 +187,13 @@ def commit (s : State) (i : CommitInput) : Option State :=
         some { s with commitments := s.commitments ++ [(i.commitment, {
           target := t.program, programdata := t.programdata, hash := i.hash,
           hashKind := i.hashKind, committer := i.payer, frozen := true,
-          deploySlot := t.deploySlot, commitSlot := i.slot, bytecodeLen := t.bytecodeLen })] }
+          deploySlot := t.deploySlot, commitSlot := i.slot, programdataLen := t.programdataLen })] }
       | .upgradeable a =>
         if i.authoritySigned ∧ i.authority = a then
           some { s with commitments := s.commitments ++ [(i.commitment, {
             target := t.program, programdata := t.programdata, hash := i.hash,
             hashKind := i.hashKind, committer := a, frozen := false,
-            deploySlot := t.deploySlot, commitSlot := i.slot, bytecodeLen := t.bytecodeLen })] }
+            deploySlot := t.deploySlot, commitSlot := i.slot, programdataLen := t.programdataLen })] }
         else none
 
 structure AttestInput where
@@ -261,7 +263,7 @@ theorem commit_some (s s' : State) (i : CommitInput) (h : commit s i = some s') 
         | .upgradeable a =>
           i.authoritySigned = true ∧ i.authority = a ∧ c.committer = a ∧ c.frozen = false) ∧
       c.target = t.program ∧ c.programdata = t.programdata ∧ c.hash = i.hash ∧
-      c.deploySlot = t.deploySlot ∧ c.bytecodeLen = t.bytecodeLen ∧
+      c.deploySlot = t.deploySlot ∧ c.programdataLen = t.programdataLen ∧
       s'.commitments = s.commitments ++ [(i.commitment, c)] ∧
       s'.attestations = s.attestations := by
   unfold commit at h
@@ -392,7 +394,7 @@ theorem commitment_binding (s s' : State) (i : CommitInput) (t : Target)
     ∃ c, lookup s'.commitments i.commitment = some c ∧
       i.commitment = commitmentPda t.program i.hash ∧
       c.target = t.program ∧ c.programdata = t.programdata ∧ c.hash = i.hash ∧
-      c.deploySlot = t.deploySlot ∧ c.bytecodeLen = t.bytecodeLen := by
+      c.deploySlot = t.deploySlot ∧ c.programdataLen = t.programdataLen := by
   obtain ⟨t', c, ht', _, _, _, hpda, hnone, _, htarget, hpd, hhash, hslot, hlen, happ, _⟩ :=
     commit_some s s' i h
   rw [ht] at ht'

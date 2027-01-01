@@ -80,7 +80,7 @@ pub struct Commitment {
     pub committer: Address,
     pub deploy_slot: u64,
     pub commit_slot: u64,
-    pub bytecode_len: u32,
+    pub programdata_len: u32, // ProgramData account's data length in bytes, including the 45-byte header.
 }
 
 impl Commitment {
@@ -106,7 +106,7 @@ impl Commitment {
             committer: read_address(data, 108),
             deploy_slot: read_u64(data, 140),
             commit_slot: read_u64(data, 148),
-            bytecode_len: read_u32(data, 156),
+            programdata_len: read_u32(data, 156),
         })
     }
 
@@ -122,7 +122,7 @@ impl Commitment {
         out[108..140].copy_from_slice(self.committer.as_array());
         out[140..148].copy_from_slice(&self.deploy_slot.to_le_bytes());
         out[148..156].copy_from_slice(&self.commit_slot.to_le_bytes());
-        out[156..160].copy_from_slice(&self.bytecode_len.to_le_bytes());
+        out[156..160].copy_from_slice(&self.programdata_len.to_le_bytes());
         out[160..164].fill(0);
     }
 }
