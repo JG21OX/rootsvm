@@ -846,6 +846,16 @@ export async function auditProgramLive(programId, env = {}, cluster = "mainnet")
       }
     : { padded_sha256: "", stripped_sha256: "", elf_extent_sha256: null };
 
+  const postQuantum = elfAnalysis
+    ? classifyPostQuantum(
+        elfAnalysis.syscalls,
+        classifyUpgradeAuthorityPosture(upgradeAuthority),
+        elfRegion,
+        elfAnalysis.post_quantum
+      )
+    : null;
+  if (elfAnalysis) elfAnalysis.post_quantum = postQuantum;
+
   const [osecResult, leanProofs] = await Promise.all([osecPromise, leanPromise]);
   const verified_build = isDevnet ? { ...DEVNET_VERIFIED_BUILD } : evaluateVerifiedBuild(osecResult, liveDigests);
   const proof_chain = buildProofChain({
@@ -882,14 +892,7 @@ export async function auditProgramLive(programId, env = {}, cluster = "mainnet")
         : null,
       elf: elfAnalysis,
       elf_error: elfError,
-      post_quantum: elfAnalysis
-        ? classifyPostQuantum(
-            elfAnalysis.syscalls,
-            classifyUpgradeAuthorityPosture(upgradeAuthority),
-            elfRegion,
-            elfAnalysis.post_quantum
-          )
-        : null,
+      post_quantum: postQuantum,
       verified_build,
       proof_chain,
       audited_at: new Date().toISOString(),

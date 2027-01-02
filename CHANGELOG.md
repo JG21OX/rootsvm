@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- `/api/audit` program responses now report the same post-quantum classification in `elf.post_quantum` as in the top-level `post_quantum`, using the program's live upgrade authority. Previously `elf.post_quantum` assessed the bytecode as immutable.
 - Strict sBPF v3 header check now matches the runtime loader (SIMD-0189). Trailing program headers, such as the `PT_NULL` header added by the Rust linker, are ignored, so Rust v3 programs are no longer reported as non-strict. The check also covers the header fields the loader validates and RootSVM previously skipped: `e_ident`, `e_version`, `e_ehsize`, `p_paddr`, `p_filesz` equal to `p_memsz`, segment bounds, and `e_entry` alignment and position inside `.text`. The same rules apply in the browser and Worker parser (`site/sbpf.js`).
 - Token-2022 extension 21 is TokenGroup; ConfidentialMintBurn is 24. Mints with a TokenGroup extension are no longer flagged for confidential transfers.
 
