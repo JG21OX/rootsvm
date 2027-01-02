@@ -447,7 +447,7 @@ async function mcpResponse(request, deps) {
           ? params.protocolVersion
           : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "rootsvm", version: "0.1.1" },
+        serverInfo: { name: "rootsvm", version: "0.1.2" },
         instructions: VERDICT_NOTE,
       });
     }

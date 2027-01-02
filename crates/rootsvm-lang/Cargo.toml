@@ -13,7 +13,7 @@ categories = ["compilers", "development-tools"]
 rust-version.workspace = true
 
 [dependencies]
-rootsvm-audit = { path = "../rootsvm-audit", version = "0.1.1", default-features = false }
+rootsvm-audit = { path = "../rootsvm-audit", version = "0.1.2", default-features = false }
 hex.workspace = true
 serde.workspace = true
 serde_json.workspace = true

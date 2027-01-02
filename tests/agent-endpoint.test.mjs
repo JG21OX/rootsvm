@@ -417,7 +417,7 @@ test("MCP initializes, accepts notifications, lists tools, and answers ping", as
   assert.deepEqual(body.result, {
     protocolVersion: "2025-06-18",
     capabilities: { tools: { listChanged: false } },
-    serverInfo: { name: "rootsvm", version: "0.1.1" },
+    serverInfo: { name: "rootsvm", version: "0.1.2" },
     instructions: NOTE,
   });
 

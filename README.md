@@ -217,7 +217,7 @@ Tagged releases on [GitHub Releases](https://github.com/JG21OX/rootsvm/releases)
 Download the archive for your platform and `SHA256SUMS.txt` into the same directory, then check the archive against its listed digest:
 
 ```sh
-grep '  rootsvm-v0.1.1-linux-x86_64.tar.gz$' SHA256SUMS.txt | sha256sum -c -
+grep '  rootsvm-v0.1.2-linux-x86_64.tar.gz$' SHA256SUMS.txt | sha256sum -c -
 ```
 
 Use the archive name you downloaded. On macOS, run `shasum -a 256 -c -` instead of `sha256sum -c -`. If every file listed in `SHA256SUMS.txt` is in the directory, `sha256sum -c SHA256SUMS.txt` checks all of them. Each checked file must report `OK`.

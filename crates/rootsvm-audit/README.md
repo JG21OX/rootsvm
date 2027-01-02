@@ -14,7 +14,7 @@ The default `network` feature enables the blocking RPC and Lean Client HTTP clie
 
 ```toml
 [dependencies]
-rootsvm-audit = "0.1.1"
+rootsvm-audit = "0.1.2"
 ```
 
 The library reads public account data only. It never signs or sends transactions.
